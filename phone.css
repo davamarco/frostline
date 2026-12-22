@@ -1,0 +1,235 @@
+/* Linked only for phones and touch screens up to 1024px. */
+:root{--stage:100%;--screen:100vh;--screen:100svh;--pad:5cqw;--bar:clamp(64px,9svh,88px);--strip:clamp(62px,9svh,82px);text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body:before{display:none}
+main{overflow-anchor:none}
+section,.stage{min-height:0;height:var(--screen)}
+.sequence{height:calc(2.7 * var(--screen))}
+a,button,select{touch-action:manipulation}
+.pill,.outline,#quick{min-height:44px;padding:0 17px;font-size:15px;justify-content:center;border-radius:50px;letter-spacing:-.035em}
+.mono,.heroText .mono{font-size:clamp(12px,2.8cqw,16px);letter-spacing:.06em}
+.stub,#hero .stub{font-size:clamp(19px,4cqw,25px);min-height:56px;padding:0 24px;gap:9px;min-width:0}
+.stub i{width:45px;height:27px;margin-left:8px}
+.stub:hover,.lime:hover{background:var(--acid);transform:none}
+#quick{top:max(14px,env(safe-area-inset-top));font-size:14px}
+header{left:var(--pad);right:var(--pad);height:var(--bar);gap:10px}
+header nav{display:none}
+.logo,footer .logo{font-size:clamp(24px,6.5cqw,34px);padding-top:4px}
+.logo svg{width:1.68em;top:-.27em;left:.37em}
+header .booking{margin-left:auto;background:#08101d;font-size:14px;padding:0 14px;white-space:nowrap}
+#phoneMenu{display:grid;place-items:center;width:44px;height:44px;margin-right:-7px}
+#hero{background:linear-gradient(#002c76,#034fae)}
+.goggle{transform-origin:65% 63%}
+.goggle img{top:auto;bottom:0;height:77%;object-position:60% center;mask-image:linear-gradient(transparent,#000 18%)}
+.goggle:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#00153066,transparent 23%),linear-gradient(120deg,#012c68ac,transparent 53%)}
+.heroText{inset:0;transform:none;pointer-events:none}
+.heroText .mono{position:absolute;left:6%;top:calc(var(--bar) + 3%);transform:rotate(-3deg)}
+h1.display{position:absolute;left:8%;top:calc(var(--bar) + 7%);font-size:min(24cqw,12.8svh);margin:0;transform:rotate(-4deg) skew(-13deg) scaleX(1.1);text-shadow:0 3px 16px #01327733}
+.heroText .stub{position:absolute;bottom:max(6%,env(safe-area-inset-bottom));left:6%;margin:0;rotate:-3deg;pointer-events:auto}
+#doodle{left:65%;top:35%;font-size:clamp(26px,7.8cqw,44px);text-shadow:0 1px 6px #02153d59}
+#doodle svg{width:min(18cqw,10svh);left:-12%;top:125%;transform:rotate(29deg);filter:drop-shadow(0 2px 3px #00174444)}
+#play{left:68%;top:60%;width:clamp(68px,17cqw,96px);border-width:4px;background:#0717323d}
+#play:hover{scale:1}
+#ride{background-size:auto 100%;background-position:37% 50%}
+#ride h2{top:16%;left:4%}
+@media(max-aspect-ratio:1/2){#ride h2{top:19%}}
+.rideExit{width:min(108%,90svh);right:max(-4.4%,calc(50% - 45svh));bottom:32%}
+#rideCopy{left:var(--pad);bottom:7%}
+#rideCopy p{font-size:clamp(32px,min(10.6cqw,5.7svh),58px);line-height:.96;margin-top:12px;letter-spacing:-.065em}
+#rideCopy .mono{background:#ffffffeb}
+#ride:after{content:"";position:absolute;inset:auto 0 0;height:36%;background:linear-gradient(transparent,#fffffff2);z-index:-1}
+/* Leave the middle of the map free to pan while swiping up scrolls the page. */
+#mountain{height:max(660px,var(--screen));background:linear-gradient(#142636,#445b6c 42%,#192c3c 88%)}
+#mountain:after{background:linear-gradient(#13233255,transparent 32% 75%,#0b1b2899)}
+.panel{top:30px;left:var(--pad);right:var(--pad)}
+.panel .mono{font-size:clamp(11px,2.88cqw,15px);letter-spacing:.025em;word-spacing:-.08em}
+#trailName{font-size:clamp(36px,min(12cqw,6svh),64px);line-height:1;max-width:none;margin:32px 0 10px 3px;white-space:nowrap}
+#trailName br{display:none}
+#level{font-size:15px;gap:5px}
+.data{margin:16px 0 0}
+.data div{font-size:12px}
+.data b{font-size:clamp(17px,4.6cqw,24px);margin-bottom:3px}
+.data div+div{margin-left:14px;padding-left:14px}
+#fly{position:absolute;right:0;bottom:0;font-size:14px;padding:0 12px;background:#13243866}
+#terrain{top:calc(178px + 5svh);height:calc(100% - 294px - 5svh);mask-image:linear-gradient(transparent,#000 9% 91%,transparent)}
+.marker{font-size:12px}
+.marker span,.marker.current span{padding:4px 8px;bottom:11px;transform:translateX(-50%)}
+.marker:before{width:7px;height:7px;outline-width:1px}
+.mapFoot{left:var(--pad);right:var(--pad);bottom:max(22px,env(safe-area-inset-bottom));align-items:center}
+.controls{gap:6px}
+.controls button,#reset{height:44px;width:44px;font-size:23px;line-height:1}
+#reset{font-size:15px}
+#profile{position:absolute;bottom:60px;left:0;display:flex;gap:9px;align-items:center;width:65%;text-align:left;font-size:12px}
+#profile svg{width:33%;height:24px;margin:0}
+.controls small{position:absolute;bottom:62px;right:0;margin:0;font-size:12px}
+#trails{padding:0 14px;font-size:14px}
+/* Three horizontal accordion panels. */
+#styles{flex-direction:column;height:max(610px,var(--screen))}
+.sport,.sport.open{width:100%;height:var(--strip);transition:height .72s cubic-bezier(.22,.73,.15,1)}
+.sport.open{height:calc(100% - 2 * var(--strip))}
+.sport img,.sport.open.free img{width:100%;height:100%;object-position:70% center}
+.sport.open.free img{object-position:89% center}
+.sport.open.park img{object-position:72% 35%}
+#styles .sport:not(.open) img{transform:scale(1.05);object-position:center 42%}
+.sport:after,.park:after{background:linear-gradient(#07152740,transparent 38%,#00102eaa 77%,#061531e6)}
+.switchSport{padding:0 var(--pad);flex-direction:row;border-top:1px solid #ffffff66}
+.switchSport span{writing-mode:horizontal-tb;font-size:clamp(26px,6cqw,38px);transform:skewX(-10deg)}
+.switchSport b{width:34px;height:34px;font-size:26px;line-height:30px}
+.sportInfo{left:var(--pad);right:var(--pad);top:auto;bottom:6%;width:auto}
+.sport h2,.learn h2{font-size:clamp(54px,min(16.6cqw,9.5svh),100px);line-height:.98;margin:16px 0 28px 8px}
+.sport p{font-size:clamp(16px,3.4cqw,22px);line-height:1.3;max-width:22em;margin-bottom:18px}
+.sport .pill{min-height:48px;padding:0 22px;font-size:16px}
+.sport .mono{display:flex}
+/* The pass stays interactive beside the heading, above a full-width form. */
+#trip{--ticket:clamp(196px,min(62cqw,32svh),350px);height:auto;min-height:var(--screen);padding:0 var(--pad) max(18px,env(safe-area-inset-bottom))}
+#ticket{left:auto;right:1%;top:0;width:47%;height:var(--ticket);z-index:2}
+#ticket:after{bottom:0;font-size:12px}
+#ticket canvas{height:94%;filter:drop-shadow(6px 8px 7px #13213c35)}
+#planner{position:static;width:100%;padding-top:calc(var(--ticket) + 8px)}
+#planner>.mono{position:absolute;top:calc(var(--ticket)*.17);left:var(--pad);width:43%;font-size:clamp(11px,2.7cqw,15px);letter-spacing:.025em;text-wrap:balance}
+#planner>.mono:before{flex:none}
+#planner h2{position:absolute;top:calc(var(--ticket)*.36);left:6%;font-size:min(12cqw,calc(var(--ticket)*.19));margin:0;white-space:normal;width:44%;line-height:1;word-spacing:40cqw}
+#planner h2 .ink{width:60%;left:0;bottom:-6%}
+.row{height:clamp(56px,7.35svh,80px);font-size:clamp(16px,3.9cqw,21px);gap:10px}
+.row svg{width:23px;height:23px;flex:none;margin:0}
+.row button{width:44px;height:44px;border:0;font-size:26px;background:#fff}
+.row small,#day{font-size:inherit;white-space:nowrap}
+#choose input{font-size:17px}
+#planner .row select{max-width:65%;min-height:46px}
+.switch{width:46px;height:28px;padding:3px;border-radius:20px;flex:none}
+.switch:after{width:22px;height:22px}
+.total{height:clamp(68px,9svh,96px);font-size:21px}
+.total b{font-size:34px}
+.total sup{font-size:12px;margin-left:5px}
+.black{height:56px;font-size:18px}
+#note{font-size:13px;line-height:1.4;margin:4px 0 0}
+#change{min-height:44px}
+#end{height:max(610px,var(--screen))}
+#end:after{background:linear-gradient(150deg,#16304699,transparent 57%),linear-gradient(0deg,#0b1929f2,transparent 44%)}
+.last{top:8%;left:var(--pad)}
+.last h2{font-size:min(18.5cqw,10.6svh);margin:22px 0 36px 10px;line-height:1}
+footer{left:var(--pad);right:var(--pad);height:auto;display:grid;grid-template-columns:auto 1fr;row-gap:12px;padding:14px 0 max(18px,env(safe-area-inset-bottom))}
+footer nav{grid-column:1/-1;grid-row:1;justify-content:space-between;font-size:14px;gap:0}
+footer a,footer button{min-height:44px;display:flex;align-items:center}
+footer .logo{font-size:23px;min-height:30px}
+.credit{justify-self:end;font-size:12px}
+dialog{width:min(94vw,510px);max-height:90dvh;max-width:96vw;overscroll-behavior:contain;padding:26px 20px;font-size:17px}
+body:has(dialog[open]){overflow:hidden}
+dialog .mono{max-width:80%;font-size:11px}
+dialog h2{font-size:32px;margin-right:30px}
+dialog .item{min-height:50px;gap:10px;font-size:16px}
+dialog .item b{white-space:nowrap}
+dialog .back{min-height:44px}
+dialog .total{font-size:20px}
+.cross{width:44px;height:44px;top:10px;right:10px}
+@media(max-width:365px){
+ header .booking{font-size:12px;padding:0 10px}
+ header{gap:4px}
+ .logo{font-size:22px}
+ #quick,#fly,#trails{font-size:13px;padding:0 10px}
+ .data div+div{margin-left:8px;padding-left:8px}
+ .data b{font-size:16px}
+ .controls{gap:3px}
+ .row{gap:6px;font-size:15px}
+ .row svg{width:19px}
+ .row small,#day{font-size:14px}
+ #note{font-size:12px}
+ footer nav{font-size:13px}
+}
+@media(max-width:349px){
+ .panel .mono{font-size:10.5px;letter-spacing:0}
+}
+@media(orientation:portrait) and (max-height:659px){
+ #mountain{height:max(548px,var(--screen))}
+ .panel{top:27px}
+ #trailName{font-size:34px;margin:26px 0 6px 3px}
+ .data{margin-top:10px}
+ #terrain{top:174px;height:calc(100% - 267px)}
+ .mapFoot{bottom:12px}
+ #profile,.controls small{bottom:50px}
+ .marker{font-size:11px}
+ .marker span,.marker.current span{bottom:8px;padding:2px 6px}
+}
+@media(min-width:560px) and (orientation:portrait){
+ #rideCopy{bottom:5%}
+ .rideExit{bottom:26%}
+ #terrain{top:255px;height:calc(100% - 390px)}
+ .sport.open.free img{object-position:80% center}
+ #planner>.mono{width:40%}
+ .row svg{width:30px;height:30px}
+ .row{gap:16px}
+ .switch{width:54px;height:32px}
+ .switch:after{width:26px;height:26px}
+ .mapFoot .pill,#fly,#quick{font-size:17px;padding:0 24px;height:50px}
+ .controls button{width:50px;height:50px}
+ footer nav{font-size:17px}
+}
+@media(orientation:landscape){
+ :root{--pad:4cqw;--bar:clamp(54px,12svh,78px)}
+ header{gap:14px}
+ .logo{font-size:clamp(22px,3.5cqw,32px)}
+ .goggle{transform-origin:68% 48%}
+ .goggle img{height:100%;mask-image:none;object-position:50% 45%}
+ .heroText .mono{left:5%;top:calc(var(--bar) + 2%);font-size:clamp(11px,1.7cqw,15px)}
+ h1.display{font-size:min(14cqw,19svh);top:calc(var(--bar) + 10%);left:6%}
+ #play{top:48%;width:clamp(58px,9cqw,88px)}
+ #doodle{left:46%;top:22%;font-size:clamp(23px,4cqw,38px)}
+ #doodle svg{left:20%;top:110%;width:min(10cqw,17svh);transform:none}
+ #hero .stub,.stub{min-height:46px;font-size:17px;padding:0 19px}
+ .heroText .stub{bottom:7%;left:4%}
+ .stub i{width:33px;height:21px}
+ #ride{background-size:cover}
+ #ride h2{left:1%;top:15%}
+ .rideExit{width:min(82%,126svh);right:max(1.4%,calc(43% - 63svh));bottom:0}
+ #rideCopy{bottom:6%}
+ #rideCopy p{font-size:clamp(24px,3.7cqw,44px)}
+ #rideCopy .mono{font-size:11px}
+ #mountain{height:max(320px,var(--screen))}
+ #terrain{inset:0 0 auto auto;width:68%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 22%)}
+ #quick{top:10px;font-size:14px}
+ .panel{top:7%;right:56%}
+ .panel .mono{font-size:12px}
+ #trailName{white-space:normal;font-size:clamp(34px,6cqw,64px);margin:2svh 0}
+ #trailName br{display:block}
+ #level{font-size:14px}
+ .data{margin:3svh 0}
+ .data b{font-size:18px}
+ #fly{position:static;font-size:15px}
+ .mapFoot{bottom:4%}
+ #profile{left:37%;bottom:5px;width:29%}
+ .controls small{display:none}
+ #styles{height:max(340px,var(--screen));flex-direction:row}
+ .sport,.sport.open{width:11%;height:100%;transition:width .72s cubic-bezier(.22,.73,.15,1)}
+ .sport.open{width:78%}
+ .sport img,.sport.open.free img,.sport.open.park img{width:78cqw;height:100%;object-position:70% center}
+ .switchSport{padding:20px 0;flex-direction:column}
+ .switchSport span{writing-mode:vertical-rl;transform:rotate(180deg) skewY(9deg);font-size:min(5.6cqw,9.5svh)}
+ .sportInfo{bottom:auto;top:8%;width:46cqw}
+ .sport:after,.park:after{background:linear-gradient(90deg,#00102db3,transparent)}
+ .sport h2,.learn h2{font-size:min(10cqw,15svh);margin:3svh 0 6svh 7px}
+ .sport p{font-size:clamp(14px,2cqw,18px);margin-bottom:12px}
+ .sport .pill{min-height:44px;font-size:15px}
+ #trip{display:flex;flex-direction:row-reverse;align-items:flex-start;justify-content:space-between;overflow:clip;padding-bottom:12px}
+ #ticket{position:sticky;top:0;right:auto;flex:1;height:min(95svh,60cqw);margin-right:-3cqw}
+ #planner{width:min(63%,49cqw);padding-top:25px;flex:none}
+ #planner>.mono,#planner h2{position:static;width:auto;font-size:12px}
+ #planner h2{position:relative;inset:auto;width:max-content;font-size:7cqw;margin:12px 0 20px 4px;word-spacing:normal;white-space:nowrap}
+ #planner h2 .ink{width:36%;left:63%;bottom:-17%}
+ .row{font-size:clamp(15px,2.1cqw,19px);gap:7px}
+ #day{font-size:16px}
+ #note{font-size:12px}
+ #end{height:max(340px,var(--screen))}
+ .last{top:8%}
+ .last h2{font-size:min(10cqw,16svh);margin:3svh 0 6svh 6px}
+ footer{display:flex;justify-content:space-between;padding:6px 0}
+ footer .logo{font-size:20px}
+ footer nav{font-size:13px;gap:2cqw}
+ .credit{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:370px){
+ .panel{top:5%}
+ .panel .mono{font-size:11px}
+ #trailName{font-size:32px}
+ .data{margin:8px 0}
+ #styles,#end{height:max(320px,var(--screen))}
+ .sport p{max-width:16em}
+}

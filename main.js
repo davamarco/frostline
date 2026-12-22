@@ -1,14 +1,15 @@
 import {makeTicket} from './pass.js?v=wide1'
-import {makeMountain,trails} from './terrain.js?v=wide1'
-import {intro,snow} from './motion.js?v=wide1'
+import {makeMountain,trails} from './terrain.js?v=phone1'
+import {intro,snow} from './motion.js?v=phone1'
 const $=id=>document.getElementById(id), $$=s=>Array.from(document.querySelectorAll(s)), {gsap,ScrollTrigger}=window
 gsap.registerPlugin(ScrollTrigger)
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+const phone=matchMedia($('phoneLayout').media)
 const pause=()=>!$('modal').open&&!document.hidden
 let scrolling
 function go(id,play=false){
  if($('modal').open)$('modal').close()
- const target=id==='ride'?1.55*innerHeight:$(id).getBoundingClientRect().top+scrollY
+ const target=id==='ride'?(phone.matches?$('home').offsetHeight-document.querySelector('.stage').clientHeight*1.1:1.55*innerHeight):$(id).getBoundingClientRect().top+scrollY
  scrolling?.kill()
  if(!play||reduce){scrollTo(0,target);ScrollTrigger.update();return}
  const obj={v:scrollY}
@@ -22,6 +23,52 @@ $$('a[href^="#"]').forEach(a=>a.onclick=e=>{
  go(id,id==='ride'&&scrollY<innerHeight)
 })
 const dialog=$('modal')
+const menu=document.createElement('button')
+menu.id='phoneMenu'
+menu.setAttribute('aria-label','Open navigation')
+menu.setAttribute('aria-haspopup','dialog')
+menu.innerHTML='<svg width="25" height="18" viewBox="0 0 25 18" aria-hidden="true"><path d="M1 4H24M1 14H24" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'
+menu.onclick=()=>{
+ const links=[['ride','Play the ride'],['mountain','Trail map'],['styles','Riding & lessons'],['trip','Build your day'],['orders','My passes'],['contact','Contact']]
+ pop('Explore',links.map(([id,name])=>'<button class="item" data-link="'+id+'">'+name+'<span>↗</span></button>').join(''))
+ $$('[data-link]').forEach(btn=>btn.onclick=()=>{
+   const id=btn.dataset.link
+   dialog.close()
+   if(id==='orders'||id==='contact')$(id).click()
+   else go(id,id==='ride')
+ })
+}
+function mobileHeader(){
+ if(phone.matches)document.querySelector('header').append(menu)
+ else{menu.remove();if(dialog.querySelector('[data-link]'))dialog.close()}
+}
+mobileHeader();phone.addEventListener('change',mobileHeader)
+// Keep the same section in view across orientation changes, even when the
+// browser changes scrollY to fit the new, shorter document.
+const sections=[$('home'),$('mountain'),$('styles'),$('trip'),$('end')]
+let previousWidth=innerWidth,sectionIndex=0,sectionProgress=0
+function rememberSection(){
+ if(!phone.matches||innerWidth!==previousWidth)return
+ sectionIndex=0
+ while(sectionIndex+1<sections.length&&sections[sectionIndex+1].offsetTop<=scrollY+2)sectionIndex++
+ const current=sections[Math.max(sectionIndex,0)]
+ sectionProgress=Math.max(0,(scrollY-current.offsetTop)/current.offsetHeight)
+}
+function realign(){
+ if(innerWidth===previousWidth)return
+ previousWidth=innerWidth
+ if(!phone.matches)return
+ scrolling?.kill()
+ const current=sections[sectionIndex],progress=sectionProgress
+ requestAnimationFrame(()=>{
+   ScrollTrigger.refresh()
+   scrollTo(0,current.offsetTop+progress*current.offsetHeight)
+   ScrollTrigger.update()
+ })
+}
+if(phone.matches)rememberSection()
+addEventListener('scroll',rememberSection,{passive:true})
+addEventListener('resize',realign)
 function pop(title,body,tag='Frostline / Colorado'){
  $('content').innerHTML='<div class="mono">'+tag+'</div><h2 id="dTitle">'+title+'</h2>'+body
  if(!dialog.open)dialog.showModal()
@@ -36,12 +83,12 @@ function options(title,desc,items,choose){
  pop(title,'<p>'+desc+'</p>'+items.map(([a,b],i)=>'<button class="item option" data-id="'+i+'"><span>'+a+'</span><b>'+b+' &nbsp;↗</b></button>').join(''))
  $$('.option').forEach((b,i)=>b.onclick=()=>{dialog.close();choose(i)})
 }
-const scene=makeMountain($('terrain'),false,reduce)
-makeMountain($('valley'),true,reduce)
+const scene=makeMountain($('terrain'),false,reduce,phone)
+makeMountain($('valley'),true,reduce,phone)
 let current=0
 function trail(i){
  current=i;const t=trails[i]
- $('trailName').innerHTML=t.name.replace(' ','<br>')
+ $('trailName').innerHTML=t.name.replace(' ',phone.matches?' <br>':'<br>')
  $('level').innerHTML='<i class="diff d'+t.grade+'"></i>'+['Beginner','Intermediate','Advanced'][t.grade]
  $('length').textContent=t.dist.toFixed(1)+' mi'
  $('vert').textContent=t.drop.toLocaleString('en-US')+' ft'
@@ -49,6 +96,7 @@ function trail(i){
  scene.select(i)
 }
 trail(0)
+phone.addEventListener('change',()=>trail(current))
 $('fly').onclick=()=>scene.fly()
 $('reset').onclick=()=>scene.reset()
 $('zoomIn').onclick=()=>scene.zoom(1.18)
@@ -125,7 +173,7 @@ $('orders').onclick=()=>{
 }
 $('contact').onclick=()=>pop('Get in touch','<p>Frostline Resort<br>4200 Powder Ridge Road<br>Silver Hollow, CO 81224</p><p>Daily lifts &nbsp; 8 AM – 4:30 PM<br>Lodge open until 9 PM</p><p>(970) 555-0148<br>hello@frostlineresort.com</p><small>Fictional resort · Demo contact details</small>')
 update()
-document.fonts.ready.then(()=>{intro(reduce);mount.redraw();ScrollTrigger.refresh()})
-snow(reduce,pause)
+document.fonts.ready.then(()=>{intro(reduce,phone);mount.redraw();ScrollTrigger.refresh()})
+snow(reduce,pause,phone)
 if(location.hash==='#ride')go('ride')
 if(location.hash==='#contact')$('contact').click()

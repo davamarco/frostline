@@ -108,7 +108,7 @@ function software(ctx,w,h,cam,route,end){
  }
  if(!end){ctx.beginPath();route.getPoints(96).forEach(p=>ctx.lineTo(...project(p)));ctx.strokeStyle='#d5fd33';ctx.lineWidth=4;ctx.stroke()}
 }
-export function makeMountain(el,end,reduced){
+export function makeMountain(el,end,reduced,phone){
  let yaw=end?.7:.24,tilt=end?.23:.49,dist=end?14.4:17.8,aim=vec(0,1.9,0),flight=null,route=trajectory(0),path,labels=[],active=0,force=true
  const sceneData={},proj=vec()
  function tag(type){
@@ -141,8 +141,14 @@ export function makeMountain(el,end,reduced){
  }
  engine(el,({cam,ctx,w,h,t,dt,dirty},data)=>{
  let baseY=el.getBoundingClientRect().top/h
+ const compact=phone.matches
  let a=yaw+(reduced?0:.044*Math.sin(t*.21)+baseY*.23),e=tilt,d=dist
  aim.set(0,end?4.65:1.68,0)
+ if(compact&&!end){
+   const mid=route.getPoint(.5)
+   aim.set(mid.x*.91,1.68,mid.z*.56)
+   d*=Math.max(1,Math.min(1.28,.81*h/w))
+ }
  if(flight!==null){
  flight+=dt/9.5
  const u=Math.min(1,flight),progress=(1-Math.cos(u*Math.PI))/2
@@ -154,13 +160,16 @@ export function makeMountain(el,end,reduced){
  if(ctx&&!dirty&&!force&&flight===null&&Math.abs(baseY-sceneData.prev)<.015)return false
  sceneData.prev=baseY;force=false
  cam.position.copy(aim).add(vec(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(d))
- cam.lookAt(aim);cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]=end?-.13:-.273;cam.updateMatrixWorld()
+ cam.lookAt(aim);cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]=compact?0:(end?-.13:-.273);cam.updateMatrixWorld()
  if(ctx)software(ctx,w,h,cam,route,end)
  if(end)data.animate(reduced?0:t)
  else labels.forEach((l,i)=>{
  proj.copy(route.getPoint([0,.52,1][i])).project(cam)
  const x=(proj.x+1)*.5,y=(1-proj.y)*.5
- l.hidden=x<.35||x>.957||y<.085||y>.899||proj.z>1
+ l.hidden=x<(compact?.04:.35)||x>.957||y<.085||y>.899||proj.z>1
+ if(compact&&w>h*1.2&&((y<.26&&x>.51)||y>.82))l.hidden=true
+ if(compact)l.firstChild.style.left=clamp(x*w,68,w-68)-x*w+'px'
+ else if(l.firstChild.style.left)l.firstChild.style.removeProperty('left')
  l.style.transform='translate('+Math.round(x*w)+'px,'+Math.round(y*h)+'px)'
  })
  },({scene,cam})=>{
