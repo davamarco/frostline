@@ -1,6 +1,6 @@
-import {makeTicket} from './pass.js'
-import {makeMountain,trails} from './terrain.js'
-import {intro,snow} from './motion.js'
+import {makeTicket} from './pass.js?v=wide1'
+import {makeMountain,trails} from './terrain.js?v=wide1'
+import {intro,snow} from './motion.js?v=wide1'
 const $=id=>document.getElementById(id), $$=s=>Array.from(document.querySelectorAll(s)), {gsap,ScrollTrigger}=window
 gsap.registerPlugin(ScrollTrigger)
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -30,7 +30,7 @@ function pop(title,body,tag='Frostline / Colorado'){
 dialog.querySelector('.cross').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}}
 const sports=$$('.sport')
-function expand(k){document.documentElement.style.setProperty("--sportsRight",["23vw","12vw","2.4vw"][k]);sports.forEach((s,i)=>{s.classList.toggle('open',i===k);s.firstElementChild.nextElementSibling.setAttribute('aria-expanded',i===k)})}
+function expand(k){document.documentElement.style.setProperty("--sportsRight",["23%","12%","2.4%"][k]);sports.forEach((s,i)=>{s.classList.toggle('open',i===k);s.firstElementChild.nextElementSibling.setAttribute('aria-expanded',i===k)})}
 sports.forEach((el,k)=>el.querySelector('.switchSport').onclick=()=>expand(k))
 function options(title,desc,items,choose){
  pop(title,'<p>'+desc+'</p>'+items.map(([a,b],i)=>'<button class="item option" data-id="'+i+'"><span>'+a+'</span><b>'+b+' &nbsp;↗</b></button>').join(''))

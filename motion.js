@@ -38,23 +38,25 @@ function rideClock(stage,tl,reduce){
 export function intro(reduce){
  const $=s=>document.querySelector(s)
  const title=$('#ride h2')
- function stretch(){title.style.transform='none';title.style.transform='scale('+(.968*innerWidth/title.offsetWidth)+','+(.56*innerHeight/title.offsetHeight)+')'}
- stretch();addEventListener('resize',stretch)
+ function stretch(){
+   const parent=title.parentElement
+   const x=.968*parent.clientWidth/title.offsetWidth
+   const y=Math.min(.56*parent.clientHeight, .36*parent.clientWidth)/title.offsetHeight
+   title.style.transform='scale('+x+','+y+')'
+ }
+ stretch();new ResizeObserver(stretch).observe(title.parentElement)
  const hero=$('#hero'),stage=$('.sequence'),rider=$('#rider'),quick=$('#quick')
  if(!reduce){
- gsap.from('header,.heroText .mono,#doodle,#play',{opacity:0,duration:.48,stagger:.07,ease:'power2.out'})
  gsap.from('h1 span',{yPercent:22,opacity:0,stagger:.08,duration:.82,ease:'power3.out'})
  gsap.from('h1 .ink path',{strokeDasharray:480,strokeDashoffset:480,delay:.32,duration:.69,ease:'power3.out'})
- const move=gsap.quickTo('.shine','backgroundPositionX',{duration:.75,ease:'power2.out'})
- hero.onpointermove=e=>move(125-e.clientX/innerWidth*120+'%')
  }
  const ride=$('#ride')
  const tl=gsap.timeline({paused:true,defaults:{ease:'none'},onUpdate(){
    const flying=this.progress()>.42
    if(hero.inert!==flying){hero.inert=flying;ride.inert=!flying}
  }})
- tl.to('.heroText,header,#play,#doodle',{opacity:0,duration:.19},0)
- .to('.goggle',{scale:reduce?1:5.6,duration:.5,ease:'power2.inOut'},0)
+ tl.fromTo('.heroText,header,#play,#doodle',{autoAlpha:1},{autoAlpha:0,duration:.21},.025)
+ .to('.goggle',{scale:reduce?1:1.72,duration:.47,ease:'power1.inOut'},0)
  .to('#hero',{autoAlpha:0,duration:.17},.30)
  .fromTo('#rideCopy',{opacity:0},{opacity:1,duration:.17},.59)
  if(!reduce){
@@ -65,14 +67,14 @@ export function intro(reduce){
      const x=22-25*(1-.55*tail-.45*(1-u)),y=1-u-11*lift
      const roll=21*tail*(1-u)-9.6*lift*u
      const yaw=-14*lift*(1-u),pitch=8*lift
-     rider.style.transform=`translate3d(${x}%,${y}%,0) perspective(145vw) rotate(${roll}deg) rotateY(${yaw}deg) rotateX(${pitch}deg) scale(${1-.89*tail})`
+     rider.style.transform=`translate3d(${x}%,${y}%,0) perspective(145cqw) rotate(${roll}deg) rotateY(${yaw}deg) rotateX(${pitch}deg) scale(${1-.89*tail})`
    }
    position()
    tl.to(pose,{u:1,duration:.7,onUpdate:position},.30)
  }else tl.to({},{duration:1},0)
  rideClock(stage,tl,reduce)
  if(!reduce){
- gsap.to('.rideExit',{scrollTrigger:{trigger:'#mountain',start:'top bottom',end:'top 12%',scrub:.42},x:'-23vw',y:'22vh',rotation:-7,ease:'power2.in'})
+ gsap.to('.rideExit',{scrollTrigger:{trigger:'#mountain',start:'top bottom',end:'top 12%',scrub:.42},xPercent:-28,yPercent:26,rotation:-7,ease:'power2.in'})
  gsap.from('.panel',{scrollTrigger:{trigger:'#mountain',start:'top 82%',end:'top 20%',scrub:true},xPercent:-15,opacity:0})
  gsap.from('.sport.open .sportInfo',{scrollTrigger:{trigger:'#styles',start:'top 98%',end:'top 30%',scrub:true},y:80,filter:'blur(4px)'})
  gsap.from('#planner .row',{scrollTrigger:{trigger:'#trip',start:'top 72%',end:'top 6%',scrub:true},x:-55,opacity:0,stagger:.08})
@@ -81,7 +83,7 @@ export function intro(reduce){
  function show(){
  const y=scrollY/innerHeight
  quick.hidden=y<.95||y>3.99
- quick.style.right=y>3.57?'var(--sportsRight,12vw)':'3.5vw'
+ quick.style.right=y>3.57?'var(--sportsRight,12%)':'3.5%'
  }
  show();addEventListener('scroll',show,{passive:true})
 }
@@ -91,8 +93,13 @@ export function snow(reduce,pause){
  fall.className='fall';fall.width=1260;fall.height=788;document.getElementById('end').append(fall)
  const fx=fall.getContext('2d')
  const c=document.querySelector('#powder'),g=c.getContext('2d')
- let w,h;function resize(){w=c.width=innerWidth;h=c.height=innerHeight}
- resize();addEventListener('resize',resize)
+ let w,h;function resize(){
+   const ratio=Math.min(1,1600/c.clientWidth,1100/c.clientHeight)
+   w=c.width=Math.round(c.clientWidth*ratio);h=c.height=Math.round(c.clientHeight*ratio)
+   g.setTransform(w/c.clientWidth,0,0,h/c.clientHeight,0,0)
+   w=c.clientWidth;h=c.clientHeight
+ }
+ resize();new ResizeObserver(resize).observe(c)
  const dots=Array.from({length:930},()=>[Math.random(),Math.random(),Math.random(),Math.random()])
  let last=0
  function frame(t){

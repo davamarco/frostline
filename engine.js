@@ -1,6 +1,7 @@
 import * as T from './lib/three.module.min.js'
 export function engine(el,render,init){
  const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=1
  el.prepend(canvas)
  let gl=null
  try{
@@ -10,10 +11,17 @@ export function engine(el,render,init){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.1,140)
  let w,h,seen=false,last=0,dirty=true
  const ctx=gl?null:canvas.getContext('2d')
+ // Keep CSS coordinates for projection and pointer input. Cap only the GPU buffers.
  function size(){
+ if(!seen)return
  w=el.clientWidth;h=el.clientHeight
- if(gl){gl.setPixelRatio(Math.min(devicePixelRatio,1.45));gl.setSize(w,h,false)}
- else{canvas.width=w;canvas.height=h}
+ if(!w||!h)return
+ const ratio=Math.min(devicePixelRatio,1.45,Math.sqrt(2500000/(w*h)),2240/w,1680/h)
+ if(gl)gl.setDrawingBufferSize(w,h,ratio)
+ else{
+   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
+   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
+ }
  cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true
  }
  size();new ResizeObserver(size).observe(el)
@@ -27,7 +35,16 @@ export function engine(el,render,init){
  dirty=false
  }
  }
- new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;if(seen)dirty=true},{rootMargin:'65px'}).observe(el)
+ let release
+ new IntersectionObserver(([entry])=>{
+   seen=entry.isIntersecting
+   clearTimeout(release)
+   if(seen)size()
+   else release=setTimeout(()=>{
+     if(gl)gl.setDrawingBufferSize(1,1,1)
+     else canvas.width=canvas.height=1
+   },1500)
+ },{rootMargin:'140px 0px'}).observe(el)
  gsap.ticker.add(()=>{if(seen)draw(performance.now())})
 }
 export function drag(el,move,end){

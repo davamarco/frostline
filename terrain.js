@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {engine,vec,drag,ribbon,clamp} from './engine.js'
+import {engine,vec,drag,ribbon,clamp} from './engine.js?v=wide1'
 const lifts=['Summit','Ridge','Meadow','Park']
 export const trails=[
  ['North Bowl',1,1.8,1240,0],['First Light',0,.7,320,2],['Pine Bend',0,1.1,470,2],

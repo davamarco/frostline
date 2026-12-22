@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {engine,vec,drag,clamp,ribbon} from './engine.js'
+import {engine,vec,drag,clamp,ribbon} from './engine.js?v=wide1'
 function round(w,h,r){
  const a=w/2,b=h/2,p=new T.Shape()
  p.moveTo(-a+r,-b);p.lineTo(a-r,-b);p.quadraticCurveTo(a,-b,a,-b+r);p.lineTo(a,b-r);p.quadraticCurveTo(a,b,a-r,b);p.lineTo(-a+r,b);p.quadraticCurveTo(-a,b,-a,b-r);p.lineTo(-a,-b+r);p.quadraticCurveTo(-a,-b,-a+r,-b)
