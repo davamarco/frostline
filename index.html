@@ -1,428 +1,66 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Frostline Resort — Home</title>
-  <meta name="description" content="Snowboarding in the heart of the Colorado Rockies. Fifteen trails, four lifts, the deepest powder in the Rockies.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-</head>
+<!doctype html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frostline — Snowboarding in Gunnison Valley, Colorado</title>
+<meta name="description" content="Find your line on 15 trails in the Colorado Rockies. Explore the 3D trail map, choose a lesson and plan a day on the mountain."><link rel="icon" href="mark.svg">
+<link rel="preload" href="assets/blue.webp" as="image"><link rel="preload" href="assets/headline-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#063c86">
+<meta property="og:title" content="Frostline Resort — Your Line">
+<meta property="og:description" content="Explore 15 trails in 3D, pick a lesson and build your day on the mountain. A concept by David Marco.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://davamarco.github.io/frostline/assets/blue.webp">
+<script defer src="lib/gsap.min.js"></script><script defer src="lib/ScrollTrigger.min.js"></script>
+<script type="module" src="main.js"></script></head>
 <body>
-
-  <!-- ── HEADER ─────────────────────────────────────────────── -->
-  <header class="site-header site-header--hero" id="site-header">
-    <div class="container header__inner">
-
-      <a href="index.html" class="header__logo" aria-label="Frostline Resort — Home">
-        <img src="assets/img/logo.svg" alt="Frostline Resort" class="header__logo-img">
-      </a>
-
-      <nav class="header__nav" id="nav-menu" aria-label="Main navigation">
-        <ul class="nav__list">
-          <li><a href="index.html"   class="nav__link active" aria-current="page">Home</a></li>
-          <li><a href="pricing.html" class="nav__link">Pricing</a></li>
-          <li><a href="contact.html" class="nav__link">Contact</a></li>
-        </ul>
-        <a href="#" class="btn nav__cta-mobile js-book">Book Now</a>
-      </nav>
-
-      <a href="#" class="btn btn--sm header__cta js-book">Book Now</a>
-
-      <button class="burger" id="burger"
-              aria-label="Open navigation menu"
-              aria-expanded="false"
-              aria-controls="nav-menu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
-    </div>
-  </header>
-
-  <!-- ── MAIN ───────────────────────────────────────────────── -->
-  <main>
-
-    <!-- ── HERO ───────────────────────────────────────────── -->
-    <section class="hero" aria-label="Hero banner">
-
-      <!-- Video background (gradient placeholder until hero.mp4 is added) -->
-      <div class="hero__media" aria-hidden="true">
-        <video class="hero__video"
-               autoplay muted loop playsinline>
-          <source src="assets/video/hero.mp4" type="video/mp4">
-        </video>
-      </div>
-
-      <!-- Dark overlay -->
-      <div class="hero__overlay" aria-hidden="true"></div>
-
-      <!-- Content -->
-      <div class="hero__content container">
-        <h1 class="hero__title">
-          <span class="hero__word">Ride</span>
-          <span class="hero__word">the</span>
-          <span class="hero__word">Frostline</span>
-        </h1>
-        <p class="hero__sub">Snowboarding in the heart of the Colorado Rockies.</p>
-        <a href="#" class="btn hero__btn js-book">Book Your Session</a>
-      </div>
-
-      <!-- Dev placeholder hint — remove once hero.mp4 is in place -->
-      <p class="hero__hint" aria-hidden="true">
-  
-      </p>
-
-    </section>
-
-    <!-- ── INTRO ──────────────────────────────────────────── -->
-    <section class="section section--white section-intro">
-      <div class="container">
-        <div class="intro__inner reveal">
-          <p class="intro__welcome" aria-label="welcome">
-            <span aria-hidden="true">w</span><span aria-hidden="true">e</span><span aria-hidden="true">l</span><span aria-hidden="true">c</span><span aria-hidden="true">o</span><span aria-hidden="true">m</span><span aria-hidden="true">e</span>
-          </p>
-          <h2>Where the Powder<br>Runs Deep</h2>
-          <p class="lead">Tucked into Colorado's Gunnison Valley, Frostline is built for riders who live for fresh lines and steep descents. Fifteen trails, four lifts, and some of the deepest snow in the Rockies.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── ACTIVITIES ──────────────────────────────────────── -->
-    <section class="section section--gray activities-v2">
-      <div class="container">
-
-        <div class="section-header reveal">
-          <h2>What You Can Do</h2>
-        </div>
-
-        <div class="activities-deck" id="activities-deck">
-
-          <!-- Card 1: Freeride → contact -->
-          <a href="contact.html" class="act-card act-card--light"
-             aria-label="Freeride Terrain — get in touch">
-            <div class="act-card__rider" aria-hidden="true">
-              <img src="assets/img/rider-freeride.png" alt="" loading="lazy">
-            </div>
-            <div class="act-card__body">
-              <span class="act-card__stat">15 Trails</span>
-              <h3 class="act-card__title">Freeride</h3>
-              <p class="act-card__desc">Open bowls and tree runs for every level.</p>
-              <span class="act-card__cta" aria-hidden="true">Explore &rarr;</span>
-            </div>
-          </a>
-
-          <!-- Card 2: Lessons → pricing (dark) -->
-          <a href="pricing.html" class="act-card act-card--dark"
-             aria-label="Lessons — see pricing">
-            <div class="act-card__rider" aria-hidden="true">
-              <img src="assets/img/rider-lessons.png" alt="" loading="lazy">
-            </div>
-            <div class="act-card__body">
-              <span class="act-card__stat">From $59</span>
-              <h3 class="act-card__title">Lessons</h3>
-              <p class="act-card__desc">Learn fast with certified local instructors.</p>
-              <span class="act-card__cta" aria-hidden="true">See Pricing &rarr;</span>
-            </div>
-          </a>
-
-          <!-- Card 3: Snow Park → contact -->
-          <a href="contact.html" class="act-card act-card--light"
-             aria-label="Snow Park — get in touch">
-            <div class="act-card__rider" aria-hidden="true">
-              <img src="assets/img/rider-park.png" alt="" loading="lazy">
-            </div>
-            <div class="act-card__body">
-              <span class="act-card__stat">12 Features</span>
-              <h3 class="act-card__title">Snow Park</h3>
-              <p class="act-card__desc">Kickers, rails and a halfpipe for the bold.</p>
-              <span class="act-card__cta" aria-hidden="true">Explore &rarr;</span>
-            </div>
-          </a>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ── STATS ────────────────────────────────────────────── -->
-    <section class="section stats-section section--dark">
-      <div class="container">
-        <div class="stats-grid">
-
-          <div class="stat reveal">
-            <span class="stat__number" data-target="15">15</span>
-            <span class="stat__label">Trails</span>
-          </div>
-
-          <div class="stat reveal">
-            <span class="stat__number" data-target="320" data-suffix="cm">320cm</span>
-            <span class="stat__label">Annual Snowfall</span>
-          </div>
-
-          <div class="stat reveal">
-            <span class="stat__number" data-target="4">4</span>
-            <span class="stat__label">Lifts</span>
-          </div>
-
-          <div class="stat reveal">
-            <span class="stat__number" data-target="12">12</span>
-            <span class="stat__label">Pro Instructors</span>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ── LIFE ON THE MOUNTAIN (Coverflow Slider) ─────────────── -->
-    <section class="section section--white coverflow-section" aria-label="Photo gallery">
-      <div class="container">
-        <div class="section-header reveal">
-          <h2>Life on the Mountain</h2>
-        </div>
-      </div>
-
-      <div class="coverflow" id="coverflow" role="region" aria-label="Mountain photo slider">
-
-        <div class="coverflow__track" id="coverflow-track">
-
-          <div class="coverflow__slide" role="img" aria-label="Wide panorama of snowy mountain peaks">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-01.jpg" alt="Wide panorama of snowy mountain peaks under blue sky" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-          <div class="coverflow__slide" role="img" aria-label="Snowboarder mid-jump at golden hour">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-02.jpg" alt="Snowboarder mid-jump with snow spray at golden hour" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-          <div class="coverflow__slide" role="img" aria-label="Cosy ski lodge exterior">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-03.jpg" alt="Cosy wooden ski lodge exterior with snow on the roof and warm lights" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-          <div class="coverflow__slide" role="img" aria-label="Mountain chairlift over snowy slope">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-04.jpg" alt="Mountain chairlift over a snowy slope" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-          <div class="coverflow__slide" role="img" aria-label="Snowboard edge cutting through fresh snow">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-05.jpg" alt="Close-up of a snowboard edge cutting through fresh snow" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-          <div class="coverflow__slide" role="img" aria-label="Lodge café with mountain view">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-06.jpg" alt="Café interior with panoramic window facing snowy mountains" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-          <div class="coverflow__slide" role="img" aria-label="Snowboarder in forest tree run">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-07.jpg" alt="Snowboarder riding through a forest tree run" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-          <div class="coverflow__slide" role="img" aria-label="Sunset over snowy ski slopes">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-08.jpg" alt="Sunset over snowy ski slopes in warm orange light" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-          <div class="coverflow__slide" role="img" aria-label="Group of friends with snowboards">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-09.jpg" alt="Group of friends with snowboards smiling at the top of a slope" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-          <div class="coverflow__slide" role="img" aria-label="Aerial view of ski trails">
-            <div class="coverflow__inner">
-              <img src="assets/img/gallery-10.jpg" alt="Aerial view of ski trails carved into a mountain" loading="lazy" draggable="false">
-            </div>
-          </div>
-
-        </div>
-
-        <button class="coverflow__btn coverflow__btn--prev" id="cf-prev" aria-label="Previous photo">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
-               stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="13,4 7,10 13,16"/>
-          </svg>
-        </button>
-
-        <button class="coverflow__btn coverflow__btn--next" id="cf-next" aria-label="Next photo">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
-               stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="7,4 13,10 7,16"/>
-          </svg>
-        </button>
-
-      </div>
-    </section>
-
-    <!-- ── CTA BANNER ──────────────────────────────────────── -->
-    <section class="cta-banner" aria-label="Book your session">
-      <div class="container cta-banner__content">
-        <h2 class="reveal">Ready to Drop In?</h2>
-        <a href="#" class="btn reveal js-book">Book Your Session</a>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ── FOOTER ─────────────────────────────────────────────── -->
-  <footer class="site-footer">
-    <div class="container footer__inner">
-
-      <div class="footer__col footer__col--brand">
-        <img src="assets/img/logo.svg" alt="Frostline Resort" class="footer__logo-img">
-        <p class="footer__tagline">Pure Colorado powder, since 1998.</p>
-      </div>
-
-      <div class="footer__col">
-        <h4 class="footer__heading">Visit</h4>
-        <address>
-          4200 Powder Ridge Road<br>
-          Silver Hollow, CO 81224<br>
-          <a href="tel:+19705550148">(970) 555-0148</a><br>
-          <a href="mailto:hello@frostlineresort.com">hello@frostlineresort.com</a>
-        </address>
-        <p class="footer__hours">Mon–Sun, 8:00 AM – 4:30 PM (lifts)<br>Lodge until 9:00 PM</p>
-      </div>
-
-      <div class="footer__col">
-        <h4 class="footer__heading">Follow</h4>
-        <ul class="footer__social">
-          <li><a href="#" aria-label="Frostline on Instagram">Instagram</a></li>
-        </ul>
-      </div>
-
-    </div>
-    <div class="footer__bottom">
-      <div class="container">
-        <p>© 2026 Frostline Resort. All rights reserved.<br>
-          <span class="footer__dev">Developer — <a class="footer__dev-link" href="https://thedavidmarco.com" target="_blank" rel="noopener noreferrer">David Marco</a></span></p>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ── BOOKING MODAL ──────────────────────────────────────────── -->
-  <div class="booking-modal" id="booking-modal"
-       role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
-    <div class="booking-backdrop" id="booking-backdrop"></div>
-    <div class="booking-sheet">
-
-      <button class="booking-close" id="booking-close" aria-label="Close booking form">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
-             stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-          <line x1="14" y1="4" x2="4" y2="14"/>
-          <line x1="4" y1="4" x2="14" y2="14"/>
-        </svg>
-      </button>
-
-      <div class="booking-header">
-        <span class="label">Reserve Your Spot</span>
-        <h2 class="booking-title" id="booking-modal-title">Book Your Session</h2>
-      </div>
-
-      <form class="booking-form" id="booking-form" novalidate>
-
-        <div class="booking-row">
-          <div class="booking-field">
-            <label for="bk-first">First Name</label>
-            <input type="text" id="bk-first" name="first_name" placeholder="John"
-                   autocomplete="given-name" required>
-          </div>
-          <div class="booking-field">
-            <label for="bk-last">Last Name <span class="booking-label--optional">optional</span></label>
-            <input type="text" id="bk-last" name="last_name" placeholder="Doe"
-                   autocomplete="family-name">
-          </div>
-        </div>
-
-        <div class="booking-row">
-          <div class="booking-field">
-            <label for="bk-date">Date</label>
-            <input type="date" id="bk-date" name="date" required>
-          </div>
-          <div class="booking-field">
-            <label for="bk-time">Time</label>
-            <select id="bk-time" name="time" required>
-              <option value="">Select time…</option>
-              <option value="08:00">08:00 AM</option>
-              <option value="09:00">09:00 AM</option>
-              <option value="10:00">10:00 AM</option>
-              <option value="11:00">11:00 AM</option>
-              <option value="12:00">12:00 PM</option>
-              <option value="13:00">01:00 PM</option>
-              <option value="14:00">02:00 PM</option>
-              <option value="15:00">03:00 PM</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="booking-field">
-          <span class="booking-field__label" id="bk-people-label">Number of People</span>
-          <div class="booking-counter" role="group" aria-labelledby="bk-people-label">
-            <button type="button" class="booking-counter__btn" id="bk-decrement"
-                    aria-label="Fewer people">−</button>
-            <span class="booking-counter__value" id="bk-people-val" aria-live="polite">1</span>
-            <input type="hidden" name="people" id="bk-people" value="1">
-            <button type="button" class="booking-counter__btn" id="bk-increment"
-                    aria-label="More people">+</button>
-          </div>
-        </div>
-
-        <div class="booking-checks">
-          <label class="booking-check">
-            <input type="checkbox" name="instructor" id="bk-instructor">
-            <span class="booking-check__box" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"
-                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="2,8 6,13 14,3"/>
-              </svg>
-            </span>
-            <span class="booking-check__text">I need an instructor</span>
-          </label>
-          <label class="booking-check">
-            <input type="checkbox" name="equipment" id="bk-equipment">
-            <span class="booking-check__box" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"
-                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="2,8 6,13 14,3"/>
-              </svg>
-            </span>
-            <span class="booking-check__text">Rent equipment</span>
-          </label>
-        </div>
-
-        <button type="submit" class="btn booking-submit">Confirm Booking</button>
-
-      </form>
-
-      <div class="booking-success" id="booking-success"
-           role="status" aria-live="polite" hidden>
-        <div class="booking-success__icon" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="24" cy="24" r="21"/>
-            <polyline points="12,24 20,33 36,15"/>
-          </svg>
-        </div>
-        <h3 class="booking-success__title">Booking Received!</h3>
-        <p class="booking-success__msg">We'll be in touch shortly to confirm your session.</p>
-      </div>
-
-    </div>
-  </div>
-
-  <script src="js/script.js"></script>
-</body>
-</html>
+<main>
+<div id="home" class="sequence"><div class="stage">
+<section id="hero" aria-label="Frostline Resort">
+<div class="goggle"><img src="assets/blue.webp" alt="" fetchpriority="high"><div class="shine"></div></div>
+<header><a href="#home" class="logo" aria-label="Frostline home"><svg viewBox="0 0 74 32" aria-hidden="true"><path fill="currentColor" d="M0 31 30 6 39 14 49 1 74 30 48 16 36 28 28 23 19 30 26 20 30 18 34 19 30 13 12 30Z"/></svg>Frostline</a><nav><a href="#ride">Ride</a><a href="#mountain">Mountain</a><a href="#lessons">Lessons</a><a href="#trip">Passes</a></nav><a class="pill booking" href="#trip">Book a pass · $89</a></header>
+<div class="heroText"><div class="mono">Frostline &nbsp;/&nbsp; Colorado</div>
+<h1 class="display"><span>Your</span><span>Line.</span><svg class="ink" viewBox="0 0 450 50" aria-hidden="true"><path d="M8 41Q190 2 439 19" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/></svg></h1>
+<a class="stub" href="#trip">Build my day <span>↗</span><i></i></a></div>
+<a href="#ride" id="play" aria-label="Play the ride"><svg viewBox="0 0 60 60"><path d="M15 9Q15 3 20 6L54 27Q59 30 54 33L20 54Q15 57 15 51Z" fill="white"/></svg></a>
+<div id="doodle">drop in!<svg viewBox="0 0 150 145"><path d="M15 10Q30 82 135 130M120 92L138 132L90 131" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/></svg></div>
+</section>
+<section id="ride" aria-label="The ride" inert>
+<h2>FROSTLINE</h2><div class="rideExit"><img id="rider" src="assets/rider.webp" alt="A snowboarder grabs the edge of his board in midair." fetchpriority="high"></div>
+<div id="rideCopy"><div class="mono">Gunnison Valley, CO</div><p>15 trails. 4 lifts.<br>One mountain.</p></div>
+</section>
+<canvas id="powder" aria-hidden="true"></canvas></div></div>
+<section id="mountain" aria-label="Trail map">
+<div id="terrain" class="scene" aria-label="3D terrain, drag to rotate" tabindex="0"></div>
+<div class="panel">
+<div class="mono">Trail map &nbsp;/&nbsp; 15 runs</div>
+<h2 id="trailName">North<br>Bowl</h2>
+<p id="level"></p>
+<div class="data"><div><b id="length"></b>Distance</div><div><b id="vert"></b>Vertical drop</div></div>
+<button id="fly" class="outline">▶ &nbsp; Fly the trail</button>
+</div>
+<div class="mapFoot"><button id="trails" class="pill lime">☷ &nbsp; View all trails</button>
+<div id="profile"><svg viewBox="0 0 340 55" aria-hidden="true"></svg><span id="lift"></span></div>
+<div class="controls"><small>Drag to rotate</small><button id="reset" aria-label="Reset map view">N</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button></div></div>
+</section>
+<section id="styles" aria-label="Choose your style">
+<article class="sport free "><img src="assets/free.webp" loading="lazy" alt=""><button class="switchSport" aria-expanded="false"><span>Freeride</span><b>+</b></button><div class="sportInfo"><div class="mono">Choose your style</div><h2 class="display">Free<br>ride<em>.</em><svg class="ink" viewBox="0 0 450 50" aria-hidden="true"><path d="M8 41Q190 2 439 19" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/></svg></h2><p>15 trails. Open bowls and tree runs.</p><button class="pill lime" data-do="free">Explore trails</button></div></article><article class="sport park open"><img src="assets/park.webp" loading="lazy" alt=""><button class="switchSport" aria-expanded="true"><span>Snow park</span><b>+</b></button><div class="sportInfo"><div class="mono">Choose your style</div><h2 class="display">Snow<br>Park<em>.</em><svg class="ink" viewBox="0 0 450 50" aria-hidden="true"><path d="M8 41Q190 2 439 19" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/></svg></h2><p>12 features. Rails, jumps and a halfpipe.</p><button class="pill lime" data-do="park">Explore park</button></div></article><article class="sport learn "><img src="assets/learn.webp" loading="lazy" alt=""><button class="switchSport" aria-expanded="false"><span>Lessons</span><b>+</b></button><div class="sportInfo"><div class="mono">Choose your style</div><h2 class="display">Lessons<em>.</em><svg class="ink" viewBox="0 0 450 50" aria-hidden="true"><path d="M8 41Q190 2 439 19" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/></svg></h2><p>From your first turn to your first jump.</p><button class="pill lime" data-do="learn">Find a lesson</button></div></article>
+</section>
+<section id="trip" aria-label="Plan your visit">
+<div id="ticket" class="scene" tabindex="0" aria-label="Drag to spin your lift pass"></div>
+<div id="planner"><div class="mono">Frostline &nbsp;/&nbsp; Trip planner</div><h2 class="display">Build your day.<svg class="ink" viewBox="0 0 450 50" aria-hidden="true"><path d="M8 41Q190 2 439 19" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/></svg></h2>
+<label class="row" id="choose"><svg viewBox="0 0 28 28"><rect x="3" y="5" width="22" height="20" rx="3"/><path d="M3 11H25M8 2V8M20 2V8"/></svg>Date <span id="day">Select date</span><input type="date" id="date" aria-label="Select date"></label>
+<div class="row"><svg viewBox="0 0 28 28"><circle cx="14" cy="8" r="5.5"/><path d="M3 25a11 10 0 0122 0Z"/></svg>Riders <div style="margin-left:auto"></div><button id="minus" aria-label="Remove rider">−</button><strong id="qty">1</strong><button id="plus" aria-label="Add rider">+</button></div>
+<div class="row"><svg viewBox="0 0 28 28"><path d="M2 5H26V11C22 11 22 17 26 17V23H2V17C6 17 6 11 2 11Z M18 8V10M18 13V15M18 18V20"/></svg><select id="passType" aria-label="Pass type"><option>Day pass</option><option>3-day pass</option><option>Season pass</option></select><b id="pass">$89</b></div>
+<button class="row" id="gear" aria-pressed="false"><svg viewBox="0 0 28 28"><path d="M3 18L18 3A5 5 0 0125 10L10 25A5 5 0 013 18ZM7 14L14 21M14 7L21 14"/></svg>Board + boots <small>+$45</small><span class="switch"></span></button>
+<button class="row" id="lesson" aria-pressed="false"><svg viewBox="0 0 28 28"><path d="M4 12a10 10 0 0120 0M5 13l2 6 4 3h6l4-3 2-6M2 26Q3 21 8 21M26 26Q25 21 20 21"/><path d="M6 9H22Q25 9 23 15Q21 18 17 16L14 14L11 16Q7 18 5 15Q3 9 6 9Z"/></svg>Group lesson <small>+$59</small><span class="switch"></span></button>
+
+<div class="total">Total <b><output id="price" aria-live="polite">$89</output><sup> USD</sup></b></div>
+<button class="black" id="review">Review booking</button><p id="note" role="status">Optional extras per rider · Local demo</p></div>
+</section>
+<section id="end" aria-label="Visit Frostline">
+<div class="scene" id="valley"></div>
+<div class="last"><div class="mono">Gunnison Valley, CO</div><h2 class="display">See you<br>up there<em>.</em><svg class="ink" viewBox="0 0 450 50" aria-hidden="true"><path d="M8 41Q190 2 439 19" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/></svg></h2>
+<a href="#trip" class="stub">Book my day <i></i></a></div>
+<footer><a href="#home" class="logo" aria-label="Frostline home"><svg viewBox="0 0 74 32" aria-hidden="true"><path fill="currentColor" d="M0 31 30 6 39 14 49 1 74 30 48 16 36 28 28 23 19 30 26 20 30 18 34 19 30 13 12 30Z"/></svg>Frostline</a><nav><a href="#mountain">Trail map</a><a href="#trip">Passes</a><button id="contact">Contact</button><button id="orders">My passes</button></nav><a class="credit" href="https://thedavidmarco.com/" target="_blank" rel="noopener">Design by David Marco</a></footer>
+</section></main>
+<a href="#trip" class="pill lime" id="quick" hidden>Book a pass · $89</a>
+<dialog id="modal" aria-labelledby="dTitle"><button class="cross" aria-label="Close">×</button><div id="content"></div></dialog>
+</body></html>
