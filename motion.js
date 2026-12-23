@@ -87,10 +87,11 @@ export function intro(reduce,phone){
  rideClock(stage,tl,reduce,phone)
  if(!reduce){
  gsap.to('.rideExit',{scrollTrigger:{trigger:'#mountain',start:'top bottom',end:'top 12%',scrub:.42},xPercent:-28,yPercent:26,rotation:-7,ease:'power2.in'})
- gsap.from('.panel',{scrollTrigger:{trigger:'#mountain',start:'top 82%',end:'top 20%',scrub:true},xPercent:-15,opacity:0})
- gsap.from('.sportInfo',{scrollTrigger:{trigger:'#styles',start:'top 98%',end:'top 30%',scrub:true},y:60})
+ // Keep responsive CSS translations independent of the entrance animation on rotation.
+ gsap.fromTo('.panel',{'--enter-x':'-15%',opacity:0},{scrollTrigger:{trigger:'#mountain',start:'top 82%',end:'top 20%',scrub:true},'--enter-x':'0%',opacity:1})
+ gsap.fromTo('.sportInfo',{'--enter-y':'60px'},{scrollTrigger:{trigger:'#styles',start:'top 98%',end:'top 30%',scrub:true},'--enter-y':'0px'})
  gsap.from('#planner .row',{scrollTrigger:{trigger:'#trip',start:'top 72%',end:'top 6%',scrub:true},x:-55,opacity:0,stagger:.08})
- gsap.from('.last',{scrollTrigger:{trigger:'#end',start:'top 95%',end:'top 12%',scrub:true},yPercent:19,opacity:0})
+ gsap.fromTo('.last',{'--enter-y':'19%',opacity:0},{scrollTrigger:{trigger:'#end',start:'top 95%',end:'top 12%',scrub:true},'--enter-y':'0%',opacity:1})
  }
  function show(){
  if(phone.matches){
