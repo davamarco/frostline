@@ -1,3 +1,6 @@
+import riderURL from './assets/rider.webp'
+const photo=new Image()
+photo.src=riderURL
 import * as T from './lib/three.module.min.js'
 import {engine,vec,drag,clamp,ribbon} from './engine.js?v=wide1'
 function round(w,h,r){
@@ -17,42 +20,58 @@ function sticker(c,side){
  return item
 }
 function paint(c,data,rear){
- const p=c.getContext('2d'),img=document.getElementById('rider')
- p.fillStyle='#d5ff00';p.fillRect(0,0,900,1320)
+ const p=c.getContext('2d'),img=photo
+ const frost=p.createLinearGradient(0,0,800,1300)
+ frost.addColorStop(0,'#ffffff');frost.addColorStop(.64,'#c3d5e3');frost.addColorStop(1,'#edf8ff')
+ p.fillStyle=frost;p.fillRect(0,0,900,1320)
  p.fillStyle='#10130f'
  p.save();p.transform(1,0,-.18,1,87,0)
  p.font='900 88px G';p.letterSpacing='-6px'
- p.fillText('Frostline',138,222)
+ p.fillText('Frostline',156,222)
  p.beginPath()
- for(let i=0;i<3;i++){p.moveTo(i*46,219);p.lineTo(i*46+48,160-i*9);p.lineTo(i*46+64,177-i*9);p.lineTo(i*46+32,219)}
- p.fill()
+ p.save();p.translate(0,148);p.scale(2.3,2.3)
+ p.fill(new Path2D('M0 31 24 3h10L10 31Zm16 0L40 3h5l13 28H46L39 16 27 31Z'))
+ p.restore()
  p.font='400 218px A';p.letterSpacing='-3px';p.fillText(data.label.toUpperCase(),42,472,793)
  p.restore()
  if(!rear&&img.naturalWidth){
- p.fillStyle='#16191c'
+ p.fillStyle='#daff18';p.beginPath();p.moveTo(0,970);p.lineTo(900,535);p.lineTo(900,814);p.lineTo(0,1088);p.fill()
+ p.fillStyle='#32486080'
  for(let r=0;r<56;r++)for(let i=0;i<94;i++){
  const y=920+Math.cos(i/26)*90-r*9
  p.fillRect(i*10,y,5-r*.087,5-r*.087)
  }
  p.drawImage(img,-81,473,1070,670)
  }else{
- p.fillRect(0,522,900,600)
- p.fillStyle='#eee';p.font='700 40px monospace';p.fillText('GUNNISON VALLEY / COLORADO',54,624)
- p.font='800 86px G';p.fillText(data.n+' '+(data.n===1?'RIDER':'RIDERS'),54,805,800);p.fillText('$'+data.price+' USD',54,913,792)
- p.font='700 34px monospace';p.fillText('DEMO ONLY   /   NO CASH VALUE',54,1038)
+ p.fillStyle='#172531';p.fillRect(0,522,900,600)
+ p.fillStyle='#cee2ee';p.font='600 33px G';p.letterSpacing='3px'
+ p.fillText('YOUR FIRST RUN',54,598)
+ p.fillStyle='white';p.font='800 88px G';p.letterSpacing='-3px'
+ p.fillText(data.run||'North Bowl',52,703,790)
+ p.font='550 38px G';p.letterSpacing='0px'
+ p.fillText(data.details||'Summit lift',54,772,790)
+ if(data.profile){
+   p.beginPath()
+   data.profile.forEach((v,i)=>p.lineTo(56+i*788/(data.profile.length-1),820+v*116))
+   p.strokeStyle='#daff18';p.lineWidth=7;p.stroke()
+   p.lineTo(844,947);p.lineTo(56,947);p.fillStyle='#c9ddee24';p.fill()
  }
- p.fillStyle='#f4f6ee';p.fillRect(0,1114,900,206)
+ p.fillStyle='#fff';p.font='650 43px G'
+ p.fillText(data.n+' '+(data.n===1?'rider':'riders')+'   /   $'+data.price.toLocaleString('en-US')+' USD',54,1040,600)
+ p.font='700 31px G';p.fillText('DEMO',747,1040)
+ }
+ p.fillStyle='#f7fbff';p.fillRect(0,1114,900,206)
  p.fillStyle='#101215'
  for(let i=55;i<468;){const a=2+i%7;p.fillRect(i,1164,a,94);i+=a+(i%11+2)}
  p.font='800 43px monospace';p.letterSpacing='0px';p.fillText(data.date,512,1226,325)
- p.fillStyle='#5f6e0b';p.beginPath();p.roundRect(340,32,220,38,17);p.fill()
- p.fillStyle='#242c1b';p.beginPath();p.roundRect(342,39,216,26,13);p.fill()
+ p.fillStyle='#768996';p.beginPath();p.roundRect(340,32,220,38,17);p.fill()
+ p.fillStyle='#182731';p.beginPath();p.roundRect(342,39,216,26,13);p.fill()
 }
 function strap(){
  const c=document.createElement('canvas');c.width=192;c.height=512;const p=c.getContext('2d')
- p.fillStyle='#fa4d13';p.fillRect(0,0,192,512)
- for(let y=0;y<512;y+=5){for(let x=0;x<192;x+=4){p.fillStyle=(x+y)%3?'#711c0638':'#fff5';p.fillRect(x,y+(x%8?2:0),3,3)}}
- p.fillStyle='#680f0c55';p.fillRect(0,0,8,512);p.fillRect(184,0,8,512)
+ p.fillStyle='#1b2730';p.fillRect(0,0,192,512)
+ for(let y=0;y<512;y+=5){for(let x=0;x<192;x+=4){p.fillStyle=(x+y)%3?'#9aafc238':'#fff5';p.fillRect(x,y+(x%8?2:0),3,3)}}
+ p.fillStyle='#080f1855';p.fillRect(0,0,8,512);p.fillRect(184,0,8,512)
  p.fillStyle='white';p.translate(130,481);p.rotate(-Math.PI/2);p.font='italic 900 86px G';p.fillText('Frostline',0,0,422)
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapT=T.RepeatWrapping;tex.repeat.set(1,4)
  return new T.MeshStandardMaterial({map:tex,side:T.DoubleSide,roughness:.85})
@@ -63,7 +82,7 @@ export function makeTicket(el,reduced){
  function redraw(){
  textures.forEach((c,i)=>{paint(c,data,i);if(faces[i])faces[i].material.map.needsUpdate=true});dirty=true
  }
- document.getElementById('rider').addEventListener('load',redraw)
+ photo.addEventListener('load',redraw)
  const turn=(x,y)=>{tx+=x*5.5;ty=clamp(ty+y*2.7,-.68,.68);velocity+=x*4}
  drag(el,(x,y)=>{holding=true;turn(x,y)},()=>{holding=false;ty=0;tx=Math.round(tx/Math.PI)*Math.PI})
  el.onpointermove=e=>{if(!holding&&!reduced){const b=el.getBoundingClientRect();ty=(.5-(e.clientY-b.top)/b.height)*.52;tx=Math.round(tx/Math.PI)*Math.PI+((e.clientX-b.left)/b.width-.5)*.65}}
@@ -75,24 +94,24 @@ export function makeTicket(el,reduced){
  dirty=false;time+=dt
  rot+=(tx-rot)*(1-Math.exp(-dt*11));tilt+=(ty-tilt)*(1-Math.exp(-dt*9))
  velocity+=(-swing*29-velocity*4.1)*dt;swing+=velocity*dt
- const angle=-.265+(reduced?0:Math.sin(time*1.28)*.047+enter*.42+swing)
+ const angle=-.19+(reduced?0:Math.sin(time*1.28)*.047+enter*.42+swing)
  anchor.rotation.z=angle
  card.rotation.y=rot+(reduced?0:-.12+Math.sin(time*.84)*.064+enter*1.2)
  card.rotation.x=tilt+.04
  if(ctx){
  ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w*.56,h*.19);ctx.rotate(-angle)
- ctx.fillStyle='#ed5318';ctx.fillRect(-w*.039,-h*.45,.078*w,h*.47);ctx.scale(Math.cos(rot),1)
+ ctx.fillStyle='#203244';ctx.fillRect(-w*.039,-h*.45,.078*w,h*.47);ctx.scale(Math.cos(rot),1)
  ctx.beginPath();ctx.roundRect(-.242*h,0,.484*h,.703*h,35);ctx.clip()
  ctx.drawImage(textures[Math.cos(rot)<0?1:0],-.242*h,0,.484*h,.703*h);ctx.restore()
  }
  },({scene,cam})=>{
- cam.position.set(.25,0,13.6)
+ cam.position.set(.25,0,14.65)
  anchor=new T.Group();scene.add(anchor);anchor.position.set(1.04,2.99,0)
  card=new T.Group();anchor.add(card)
  const body=new T.Group();card.add(body);body.position.y=-3.25
  const shell=new T.ExtrudeGeometry(round(W+.07,H+.07,.41),{depth:.1,bevelSize:.065,bevelThickness:.064,bevelSegments:5,curveSegments:10})
  shell.translate(0,0,-.05)
- body.add(new T.Mesh(shell,new T.MeshStandardMaterial({color:0xc6ee0a,metalness:.24,roughness:.22})))
+ body.add(new T.Mesh(shell,new T.MeshStandardMaterial({color:0xa1b4c4,metalness:.24,roughness:.22})))
  faces=[sticker(textures[0],1),sticker(textures[1],-1)];body.add(...faces)
  const metal=new T.MeshStandardMaterial({color:0xafb7be,metalness:.68,roughness:.19})
  let hoop=new T.Mesh(new T.TorusGeometry(.22,.048,14,56),metal);hoop.rotation.y=1.1;hoop.position.y=.065;anchor.add(hoop)
@@ -111,5 +130,25 @@ export function makeTicket(el,reduced){
  for(const [x,y,z,p] of [[-5,5,6,1.73],[4,2,-6,2.2],[3,6,2,1.4]]){let light=new T.DirectionalLight(0xffffff,p);light.position.set(x,y,z);scene.add(light)}
  redraw()
  })
- return {redraw,update(next){data=next;redraw();velocity=.72}}
-}
+ // A single PNG keeps the two faces of a demo pass together offline.
+ function souvenir(){
+   const c=document.createElement('canvas')
+   c.width=2048;c.height=1540
+   const p=c.getContext('2d')
+   const bg=p.createLinearGradient(0,0,c.width,c.height)
+   bg.addColorStop(0,'#edf6fb');bg.addColorStop(1,'#acc1d2')
+   p.fillStyle=bg;p.fillRect(0,0,c.width,c.height)
+   textures.forEach((face,i)=>{
+     p.save();p.translate(84+i*980,99)
+     p.beginPath();p.roundRect(0,0,900,1320,76)
+     p.shadowColor='#0f263944';p.shadowBlur=45;p.shadowOffsetY=24
+     p.fillStyle='white';p.fill();p.shadowColor='transparent'
+     p.clip();p.drawImage(face,0,0);p.restore()
+   })
+   p.font='600 24px G';p.fillStyle='#1c2d3a';p.textAlign='center'
+   p.fillText('FROSTLINE    /    GUNNISON VALLEY, CO    /    DEMO ONLY',1024,1497)
+   const a=document.createElement('a')
+   a.download='Frostline-'+data.run.replaceAll(' ','-')+'.png'
+   a.href=c.toDataURL();a.click()
+ }
+ return {redraw,souvenir,flip(back){tx=back?Math.round(tx/(Math.PI*2))*Math.PI*2+Math.PI:(Math.round(tx/Math.PI)+1)*Math.PI;velocity=.85;dirty=true},update(next){data=next;redraw();velocity=.72}}}

@@ -9,9 +9,15 @@ const pause=()=>!$('modal').open&&!document.hidden
 let scrolling
 function go(id,play=false){
  if($('modal').open)$('modal').close()
- const target=id==='ride'?(phone.matches?$('home').offsetHeight-document.querySelector('.stage').clientHeight*1.1:1.55*innerHeight):$(id).getBoundingClientRect().top+scrollY
+ const target=id==='ride'?(phone.matches?$('home').offsetHeight-document.querySelector('.stage').clientHeight*1.1:1.64*innerHeight):$(id).getBoundingClientRect().top+scrollY
  scrolling?.kill()
- if(!play||reduce){scrollTo(0,target);ScrollTrigger.update();return}
+ if(!play||reduce){
+   if(!reduce&&!['end','mountain'].includes(id)&&Math.abs(target-scrollY)<innerHeight*1.3){
+     const state={y:scrollY}
+     scrolling=gsap.to(state,{y:target,duration:.78,ease:'power3.inOut',onUpdate:()=>scrollTo(0,state.y)})
+   }else{scrollTo(0,target);ScrollTrigger.update()}
+   return
+ }
  const obj={v:scrollY}
  scrolling=gsap.to(obj,{v:target,duration:2.65,ease:'power1.inOut',onUpdate:()=>scrollTo(0,obj.v)})
 }
@@ -77,8 +83,31 @@ function pop(title,body,tag='Frostline / Colorado'){
 dialog.querySelector('.cross').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}}
 const sports=$$('.sport')
-function expand(k){document.documentElement.style.setProperty("--sportsRight",["23%","12%","2.4%"][k]);sports.forEach((s,i)=>{s.classList.toggle('open',i===k);s.firstElementChild.nextElementSibling.setAttribute('aria-expanded',i===k)})}
-sports.forEach((el,k)=>el.querySelector('.switchSport').onclick=()=>expand(k))
+const tabs=$$('.switchSport')
+let sportIndex=0
+function expand(k){
+ sportIndex=(k+sports.length)%sports.length
+ document.querySelector('.sportTabs').style.setProperty('--shift',(sportIndex*100)+'%')
+ sports.forEach((s,i)=>{
+   const active=i===sportIndex
+   s.classList.toggle('open',active);s.inert=!active
+   tabs[i].setAttribute('aria-pressed',active)
+ })
+}
+tabs.forEach((el,i)=>el.onclick=()=>expand(i))
+const gallery=$('styles')
+let start
+gallery.onpointerdown=e=>{
+ if(e.target.closest('button')||!e.isPrimary)return
+ start=[e.clientX,e.clientY];gallery.setPointerCapture(e.pointerId)
+}
+gallery.onpointerup=e=>{
+ if(!start)return
+ const dx=e.clientX-start[0],dy=e.clientY-start[1]
+ if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))expand(sportIndex-Math.sign(dx))
+ start=null
+}
+gallery.onpointercancel=()=>{start=null}
 function options(title,desc,items,choose){
  pop(title,'<p>'+desc+'</p>'+items.map(([a,b],i)=>'<button class="item option" data-id="'+i+'"><span>'+a+'</span><b>'+b+' &nbsp;↗</b></button>').join(''))
  $$('.option').forEach((b,i)=>b.onclick=()=>{dialog.close();choose(i)})
@@ -86,6 +115,11 @@ function options(title,desc,items,choose){
 const scene=makeMountain($('terrain'),false,reduce,phone)
 makeMountain($('valley'),true,reduce,phone)
 let current=0
+const mount=makeTicket($('ticket'),reduce)
+$('flip').onclick=()=>mount.flip()
+$('onPass').addEventListener('click',()=>mount.flip(true))
+$('prevRun').onclick=()=>trail((current+trails.length-1)%trails.length)
+$('nextRun').onclick=()=>trail((current+1)%trails.length)
 function trail(i){
  current=i;const t=trails[i]
  $('trailName').innerHTML=t.name.replace(' ',phone.matches?' <br>':'<br>')
@@ -94,8 +128,9 @@ function trail(i){
  $('vert').textContent=t.drop.toLocaleString('en-US')+' ft'
  $('lift').textContent=t.lift+' lift'
  scene.select(i)
+ update()
+ if(!reduce)gsap.fromTo('.trailDetails',{opacity:.4,filter:'blur(7px)'},{opacity:1,filter:'blur(0px)',duration:.4,overwrite:true,clearProps:'filter,opacity'})
 }
-trail(0)
 phone.addEventListener('change',()=>trail(current))
 $('fly').onclick=()=>scene.fly()
 $('reset').onclick=()=>scene.reset()
@@ -109,7 +144,6 @@ const fees=[89,239,749],labels=['Day pass','3-day pass','Season pass'],rentals=[
 const type=$('passType'),date=$('date'),number=n=>'$'+n.toLocaleString('en-US')
 let n=1,lessonIndex=0,gearIndex=0
 const enabled=k=>$(k).getAttribute('aria-pressed')==='true',enable=(k,b)=>$(k).setAttribute('aria-pressed',b)
-const mount=makeTicket($('ticket'),reduce)
 function dateMin(){
  const c=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Denver',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts().reduce((a,x)=>({...a,[x.type]:x.value}),{})
  return c.year+'-'+c.month+'-'+c.day
@@ -121,7 +155,7 @@ const info=()=>{
  const lines=[[labels[idx],fees[idx]]]
  if(enabled('gear'))lines.push([rentals[gearIndex][0]+' · 1 day',rentals[gearIndex][1]])
  if(enabled('lesson'))lines.push([lessons[lessonIndex][0]+' · '+lessons[lessonIndex][2],lessons[lessonIndex][1]])
- return {lines,people:n,day:when(),total:lines.reduce((sum,[,v])=>sum+v*n,0)}
+ return {lines,run:trails[current].name,people:n,day:when(),total:lines.reduce((sum,[,v])=>sum+v*n,0)}
 }
 function update(){
  const {total}=info()
@@ -136,7 +170,8 @@ function update(){
  $('note').className=''
  $('note').innerHTML='<button id="change">More rental &amp; lesson options</button> · Demo only'
  $('change').onclick=extras
- mount.update({label:labels[type.selectedIndex],n,price:total,date:date.value?when().toUpperCase():'ALL LIFTS'})
+ const tr=trails[current]
+ mount.update({run:tr.name,profile:scene.profile(),details:tr.lift+' lift   /   '+tr.dist.toFixed(1)+' mi   /   '+tr.drop.toLocaleString('en-US')+' ft drop',label:labels[type.selectedIndex],n,price:total,date:date.value?when().toUpperCase():'ALL LIFTS'})
 }
 function extras(){
  pop('Customize your trip','<p>Optional extras cover your first day and apply to each rider. Prices are per person.</p>'+[['Rental',rentals,gearIndex,'gear'],['Lesson',lessons,lessonIndex,'lesson']].map(([title,list,idx,k])=>'<h3>'+title+'</h3>'+[['None',0],...list].map(([a,v,d],j)=>'<button class="item extra" data-kind="'+k+'" data-idx="'+(j-1)+'">'+(j-1===(enabled(k)?idx:-1)?'✓ ':'')+a+(d?' · '+d:'')+'<b>'+number(v)+'</b></button>').join('')).join('')+'<button class="black" id="save">Done · '+number(info().total)+'</button>')
@@ -144,7 +179,7 @@ function extras(){
  $('save').onclick=()=>dialog.close()
 }
 document.querySelector('[data-do=learn]').onclick=()=>options('Choose a lesson','Per rider, on the first day of your pass.',lessons.map(([label,fee,d])=>[label+' · '+d,number(fee)]),i=>{lessonIndex=i;enable('lesson',true);update();go('trip')})
-date.onchange=type.onchange=update
+date.onchange=date.oninput=type.onchange=update
 date.onclick=()=>{try{date.showPicker()}catch{}}
 $('minus').onclick=()=>{n=Math.max(1,n-1);update()}
 $('plus').onclick=()=>{n++;update()}
@@ -153,7 +188,7 @@ let saved=[]
 try{saved=JSON.parse(localStorage.getItem('frost-v1')||'[]')}catch{}
 function receipt(r){
  const plain=x=>String(x).replace(/[&<>"]/g,'')
- return '<p>'+plain(r.day)+' · '+Number(r.people)+(r.people===1?' rider':' riders')+'</p>'+r.lines.map(([name,fee])=>'<div class="item"><span>'+plain(name)+' × '+Number(r.people)+'</span><b>'+number(fee*r.people)+'</b></div>').join('')+'<div class="total">Total <b>'+number(+r.total)+'</b></div>'
+ return '<p>'+plain(r.day)+' · '+Number(r.people)+(r.people===1?' rider':' riders')+(r.run?'<br>First run · '+plain(r.run):'')+'</p>'+r.lines.map(([name,fee])=>'<div class="item"><span>'+plain(name)+' × '+Number(r.people)+'</span><b>'+number(fee*r.people)+'</b></div>').join('')+'<div class="total">Total <b>'+number(+r.total)+'</b></div>'
 }
 $('review').onclick=()=>{
  date.min=dateMin()
@@ -163,7 +198,8 @@ $('review').onclick=()=>{
  $('edit').onclick=()=>dialog.close()
  $('confirm').onclick=()=>{
  saved.unshift(r);try{localStorage.setItem('frost-v1',JSON.stringify(saved))}catch{}
- go('end');pop('See you up there.',receipt(r)+'<p>Your demo pass is in My passes. No payment was taken.</p><button id="done" class="black">Done</button>')
+ go('end');pop('See you up there.',receipt(r)+'<p>Your demo pass is in My passes. No payment was taken.</p><button id="download" class="black">Download my pass ↓</button><button class="back" id="done">Done</button>')
+ $('download').onclick=mount.souvenir
  $('done').onclick=()=>dialog.close()
  }
 }
@@ -172,8 +208,8 @@ $('orders').onclick=()=>{
  $('newTrip').onclick=()=>go('trip')
 }
 $('contact').onclick=()=>pop('Get in touch','<p>Frostline Resort<br>4200 Powder Ridge Road<br>Silver Hollow, CO 81224</p><p>Daily lifts &nbsp; 8 AM – 4:30 PM<br>Lodge open until 9 PM</p><p>(970) 555-0148<br>hello@frostlineresort.com</p><small>Fictional resort · Demo contact details</small>')
-update()
+trail(0)
 document.fonts.ready.then(()=>{intro(reduce,phone);mount.redraw();ScrollTrigger.refresh()})
 snow(reduce,pause,phone)
-if(location.hash==='#ride')go('ride')
+if(['#ride','#trip','#styles','#mountain','#end'].includes(location.hash))go(location.hash.slice(1))
 if(location.hash==='#contact')$('contact').click()

@@ -47,14 +47,14 @@ function terrainMaterial(end){
  vec3 n=normalize(mix(normalize(norm),normalize(cross(dFdx(world),dFdy(world))),0.36));
  float light=clamp(dot(n,normalize(vec3(-.67,.52,-.46)))*.5+.38,.0,1.);
  float alt=clamp(world.y*.24,.0,1.);
- vec3 shade=mix(vec3(.145,.205,.25),vec3(.66,.72,.74),light*light);
- shade+=.17*alt-.04*(1.-alt);
+ vec3 shade=mix(vec3(.44,.56,.68),vec3(.99,1.,1.),smoothstep(.02,.83,light));
+ shade+=.045*alt;
  float lines=world.y*8.;
  float w=fwidth(lines);
  float grid=1.-smoothstep(0.,max(.015,w*.92),abs(fract(lines-.5)-.5));
- shade+=vec3(.14,.15,.15)*grid*(1.-smoothstep(.25,.85,w))*smoothstep(.05,.36,world.y);
+ shade+=vec3(.09)*grid*(1.-smoothstep(.25,.85,w))*smoothstep(.05,.36,world.y);
  float f=smoothstep(6.5,11.3,length(world.xz));
- vec3 haze=mix(vec3(.12,.178,.225),vec3(.46,.53,.58),evening);
+ vec3 haze=mix(vec3(.84,.91,.96),vec3(.74,.84,.92),evening);
  shade=mix(shade,haze,clamp(.1+smoothstep(13.,25.,dist)*.83+evening*.11,0.,1.));
  float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
  gl_FragColor=vec4(shade+grain*.019,(1.-f)*smoothstep(.0,.18,world.y));
@@ -92,6 +92,35 @@ function chairs(scene,cam){
  scene.add(new T.HemisphereLight(0xddeeff,0x182433,1.35))
  return time=>{list.forEach((o,j)=>{let a=((j+time*.021+.64)%6)*.35-.8;o.visible=a>-.35;o.scale.setScalar(clamp((a+.35)/.35,0,1));o.position.copy(line(a));o.position.y-=2*o.scale.y;o.rotation.z=.012*Math.sin(1.3*time+j)})}
 }
+// Keep the chairlift moving over the photographic ridge on devices without WebGL.
+function drawLift(ctx,w,h,time){
+ ctx.clearRect(0,0,w,h)
+ const x=w*.36,y=h*.66
+ const scale=Math.min(h,w*1.12)
+ const pos=u=>[x+w*.78*u,y-h*(.46*u+.35*u*u)]
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round'
+ ctx.strokeStyle='#263745';ctx.fillStyle='#22323f'
+ ctx.beginPath()
+ for(let i=0;i<=100;i++)ctx.lineTo(...pos(i/100))
+ ctx.lineWidth=Math.max(1,scale*.005);ctx.stroke()
+ for(let i=0;i<7;i++){
+   const u=(i+time*.071)%7/7,t=u**2
+   const size=(.026+t*.21)*scale
+   ctx.save();ctx.translate(...pos(t));ctx.scale(size,size)
+   ctx.rotate(.018*Math.sin(time+i*1.18))
+   ctx.lineWidth=.042
+   ctx.beginPath();ctx.moveTo(-.11,.03);ctx.lineTo(.12,-.052);ctx.moveTo(0,0)
+   ctx.bezierCurveTo(-.12,.24,.09,.18,.06,.51)
+   ctx.moveTo(-.41,.51);ctx.lineTo(.5,.51);ctx.lineTo(.61,1);ctx.lineTo(.54,1.34)
+   ctx.lineTo(-.47,1.34);ctx.lineTo(-.53,1);ctx.closePath();ctx.stroke()
+   ctx.fillRect(-.5,.93,1.08,.27)
+   ctx.fillRect(-.58,1.29,1.17,.1)
+   ctx.fillStyle='#465a6d'
+   ctx.fillRect(-.57,1.28,1.15,.035)
+   ctx.restore()
+ }
+ ctx.restore()
+}
 function software(ctx,w,h,cam,route,end){
  ctx.clearRect(0,0,w,h)
  const project=p=>{const a=p.clone().project(cam);return [(a.x+1)*w*.5,(1-a.y)*h*.5]}
@@ -104,26 +133,34 @@ function software(ctx,w,h,cam,route,end){
  const [x,y]=project(pt);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)
  }
  ctx.lineTo(2*w,2*h);ctx.lineTo(-w,2*h);ctx.closePath()
- ctx.fillStyle=end?'#415769':'#233543';ctx.fill();ctx.strokeStyle='#adbdc8a8';ctx.stroke()
+ ctx.fillStyle=end?'#c4d8e8':'#b9ccdc';ctx.fill();ctx.strokeStyle='#effaffaa';ctx.stroke()
  }
- if(!end){ctx.beginPath();route.getPoints(96).forEach(p=>ctx.lineTo(...project(p)));ctx.strokeStyle='#d5fd33';ctx.lineWidth=4;ctx.stroke()}
+ if(!end){ctx.beginPath();route.getPoints(96).forEach(p=>ctx.lineTo(...project(p)));ctx.strokeStyle='#202e3a';ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle='#daff18';ctx.lineWidth=4;ctx.stroke()}
 }
 export function makeMountain(el,end,reduced,phone){
- let yaw=end?.7:.24,tilt=end?.23:.49,dist=end?14.4:17.8,aim=vec(0,1.9,0),flight=null,route=trajectory(0),path,labels=[],active=0,force=true
+ let yaw=end?.7:.24,tilt=end?.23:.49,dist=end?14.4:17.8,aim=vec(0,1.9,0),route=trajectory(0),path,labels=[],active=0,force=true
  const sceneData={},proj=vec()
  function tag(type){
  const elmt=document.createElement('div');elmt.className='marker '+type;elmt.innerHTML='<span></span>';el.append(elmt);labels.push(elmt)
  }
  if(!end){tag('');tag('current');tag('')}
- const flyBtn=document.getElementById('fly')
- function stop(){flight=null;force=true;flyBtn.textContent='▶  Fly the trail'}
- function reset(){stop();yaw=.24;tilt=.49;dist=17.8}
+ const byId=id=>document.getElementById(id)
+ const flyBtn=byId('fly'),scrub=byId('scrub'),cursor=document.querySelector('.track i')
+ let playing=false,target=0,progress=0,follow=0,following=false,outline,profileY
+ function transport(){
+   flyBtn.classList.toggle('running',playing)
+   flyBtn.textContent=playing?'Pause flight':target>=1?'Fly again':target>0?'Resume':'Fly the trail'
+ }
+ function stop(){playing=false;following=false;force=true;transport()}
+ function reset(){target=0;stop();yaw=.24;tilt=.49;dist=17.8}
  function zoom(factor){stop();dist=clamp(dist/factor,9,24)}
  function turn(x,y){stop();yaw-=x*3;tilt=clamp(tilt+y*1.8,.2,1.28)}
  if(!end){
  drag(el,turn)
  el.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){turn(e.key==='ArrowLeft'?.05:-.05,0);e.preventDefault()}}
  }
+ const center=vec(),desired=vec()
+ let reveal
  function select(i){
  stop();active=i;route=trajectory(i)
  if(path){
@@ -131,43 +168,83 @@ export function makeMountain(el,end,reduced,phone){
  }
  const tr=trails[i]
  labels.forEach((l,j)=>l.firstChild.textContent=[tr.lift+' lift',tr.name,'Base'][j])
- let line=route.getPoints(40).map((p,j)=>(j?'L':'M')+j*8.5+' '+(51-p.y*8.5)).join(' ')
- document.querySelector('#profile svg').innerHTML='<path d="'+line+'L340 55H0Z" fill="#ffffff12"/><path d="'+line+'" stroke="#e0eaf3" fill="none" stroke-width="2"/><circle cx="0" cy="'+(51-route.getPoint(0).y*8.5)+'" r="4" fill="#daff00"/>'
- reset()
+ if(outline){outline.geometry.dispose();outline.geometry=new T.TubeGeometry(route,170,.052,7,false)}
+ if(path&&!reduced){
+   reveal?.kill()
+   const anim={length:0}
+   const draw=()=>{
+     const count=Math.ceil(anim.length*170)*42
+     path.geometry.setDrawRange(0,count);outline.geometry.setDrawRange(0,count)
+     force=true
+   }
+   draw()
+   reveal=gsap.to(anim,{length:1,duration:1.05,ease:'power2.out',onUpdate:draw})
+ }
+ const samples=route.getPoints(100)
+ const y=samples.map(p=>p.y),lo=Math.min(...y),range=Math.max(...y)-lo
+ profileY=t=>49-(route.getPoint(t).y-lo)/range*43
+ const line=samples.map((_,j)=>(j?'L':'M')+j*3.4+' '+profileY(j/100)).join(' ')
+ byId('profile').querySelector('svg').innerHTML='<path d="'+line+'L340 55H0Z" fill="#849ebb40"/><path d="'+line+'" stroke="#263b4d" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>'
+ reset();progress=follow=0;readout()
+ }
+ function readout(){
+   if(document.activeElement!==scrub||playing)scrub.value=Math.round(progress*1000)
+   cursor.style.left=progress*100+'%'
+   cursor.style.top=profileY(progress)/55*100+'%'
+   const miles=(trails[active].dist*progress).toFixed(2)+' mi'
+   byId('covered').textContent=miles
+   scrub.setAttribute('aria-valuetext',miles+' of '+trails[active].dist+' mi')
  }
  function fly(){
- if(flight!==null){reset();return}
- flight=0;flyBtn.textContent='■  End flight'
+   if(!playing&&target>=1)target=0
+   playing=!playing;following=true;force=true;transport()
+ }
+ if(!end){
+   scrub.oninput=()=>{target=scrub.value/1000;playing=false;following=true;force=true;transport()}
+   scrub.onblur=()=>{scrub.value=Math.round(target*1000)}
  }
  engine(el,({cam,ctx,w,h,t,dt,dirty},data)=>{
  let baseY=el.getBoundingClientRect().top/h
+ if(end&&ctx){if(dirty||!reduced)drawLift(ctx,w,h,reduced?0:t);return false}
  const compact=phone.matches
  let a=yaw+(reduced?0:.044*Math.sin(t*.21)+baseY*.23),e=tilt,d=dist
  aim.set(0,end?4.65:1.68,0)
- if(compact&&!end){
+ if(!end){
    const mid=route.getPoint(.5)
-   aim.set(mid.x*.91,1.68,mid.z*.56)
-   d*=Math.max(1,Math.min(1.28,.81*h/w))
+   desired.set(mid.x*.92,1.85,mid.z*.52)
+   if(dirty||reduced)center.copy(desired)
+   else center.lerp(desired,1-Math.exp(-dt*6))
+   aim.copy(center)
+   d*=compact?1.21:1.085
+   if(playing && Math.abs(baseY)<.7 && !document.querySelector('dialog[open]')){
+     target=Math.min(1,target+dt/10)
+     if(target>=1){playing=false;following=false;transport()}
+   }
+   const prev=progress,was=follow
+   progress=mix(progress,target,reduced?1:1-Math.exp(-dt*16))
+   if(Math.abs(progress-target)<.0003)progress=target
+   follow=mix(follow,following&&!reduced?1:0,1-Math.exp(-dt*4.5))
+   if(Math.abs(follow-Number(following&&!reduced))<.0003)follow=Number(following&&!reduced)
+   if(was!==follow||progress!==prev){force=true;readout()}
+   aim.lerp(route.getPoint(progress),follow)
+   d=mix(d,compact?7:5.6,follow);e=mix(e,.81,follow);a+=follow*(1.05-progress*2.1)
  }
- if(flight!==null){
- flight+=dt/9.5
- const u=Math.min(1,flight),progress=(1-Math.cos(u*Math.PI))/2
- const blend=Math.min(1,u*6,(1-u)*6),smooth=blend*blend*(3-2*blend)
- const focus=route.getPoint(progress)
- aim.lerp(focus,smooth);d=mix(d,5.2,smooth);e=mix(e,.74,smooth);a+=smooth*(1.1-progress*2)
- if(u>=1)reset()
- }
- if(ctx&&!dirty&&!force&&flight===null&&Math.abs(baseY-sceneData.prev)<.015)return false
+ if(ctx&&!dirty&&!force&&Math.abs(baseY-sceneData.prev)<.015)return false
  sceneData.prev=baseY;force=false
  cam.position.copy(aim).add(vec(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(d))
- cam.lookAt(aim);cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]=compact?0:(end?-.13:-.273);cam.updateMatrixWorld()
+ cam.lookAt(aim);cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]=compact?0:(end?-.13:-Math.min(.34, .57*h/w));cam.projectionMatrix.elements[9]=end?0:compact?.0:-.023;cam.updateMatrixWorld()
  if(ctx)software(ctx,w,h,cam,route,end)
  if(end)data.animate(reduced?0:t)
  else labels.forEach((l,i)=>{
- proj.copy(route.getPoint([0,.52,1][i])).project(cam)
+ const moving=playing||following||progress>0||follow>.1
+ proj.copy(route.getPoint([0,moving?progress:.52,1][i])).project(cam)
+ if(i===1){
+   const caption=moving?(progress*trails[active].dist).toFixed(2)+' mi':trails[active].name
+   if(l.firstChild.textContent!==caption)l.firstChild.textContent=caption
+ }
  const x=(proj.x+1)*.5,y=(1-proj.y)*.5
- l.hidden=x<(compact?.04:.35)||x>.957||y<.085||y>.899||proj.z>1
- if(compact&&w>h*1.2&&((y<.26&&x>.51)||y>.82))l.hidden=true
+ l.hidden=(moving&&i!==1)||x<(compact?.04:.35)||x>.957||y<.085||y>.899||proj.z>1
+ if(compact&&w>h*1.2&&y>.82)l.hidden=true
  if(compact)l.firstChild.style.left=clamp(x*w,68,w-68)-x*w+'px'
  else if(l.firstChild.style.left)l.firstChild.style.removeProperty('left')
  l.style.transform='translate('+Math.round(x*w)+'px,'+Math.round(y*h)+'px)'
@@ -176,12 +253,13 @@ export function makeMountain(el,end,reduced,phone){
  scene.add(new T.Mesh(ground(),terrainMaterial(end)))
  if(end)return {animate:chairs(scene,cam)}
  path=new T.Mesh(new T.TubeGeometry(route,170,.032,7,false),new T.MeshBasicMaterial({color:0xd8ff14,depthTest:false,transparent:true}))
- path.renderOrder=5;scene.add(path)
+ outline=new T.Mesh(new T.TubeGeometry(route,170,.052,7,false),new T.MeshBasicMaterial({color:0x344153,depthTest:false,transparent:true}))
+ outline.renderOrder=4;path.renderOrder=5;scene.add(outline,path)
  for(let i of [0,3,1,7]){
- const p=trajectory(i),line=new T.Mesh(new T.TubeGeometry(p,115,.012,5,false),new T.MeshBasicMaterial({color:0xe4eef8,transparent:true,opacity:.57}))
+ const p=trajectory(i),line=new T.Mesh(new T.TubeGeometry(p,115,.012,5,false),new T.MeshBasicMaterial({color:0x53738e,transparent:true,opacity:.46}))
  scene.add(line)
  }
  return {}
  })
- return {select,fly,reset,zoom}
+ return {select,fly,reset,zoom,profile:()=>Array.from({length:101},(_,i)=>profileY(i/100)/55)}
 }

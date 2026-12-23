@@ -41,23 +41,34 @@ export function intro(reduce,phone){
  function stretch(){
    const parent=title.parentElement
    const portrait=phone.matches&&parent.clientHeight>parent.clientWidth
-   const x=(portrait?.92:.968)*parent.clientWidth/title.offsetWidth
-   const y=(portrait?.245*parent.clientHeight:Math.min(.56*parent.clientHeight, .36*parent.clientWidth))/title.offsetHeight
+   const x=(portrait?.92:.94)*Math.min(parent.clientWidth,1.74*parent.clientHeight)/title.offsetWidth
+   const y=(portrait?.208*parent.clientHeight:Math.min(.49*parent.clientHeight, .33*parent.clientWidth))/title.offsetHeight
+   title.style.left=((parent.clientWidth-x*title.offsetWidth)/2)+'px'
    title.style.transform='scale('+x+','+y+')'
  }
  stretch();new ResizeObserver(stretch).observe(title.parentElement)
  const hero=$('#hero'),stage=$('.sequence'),rider=$('#rider'),quick=$('#quick')
  if(!reduce){
  gsap.from('h1 span',{yPercent:22,opacity:0,stagger:.08,duration:.82,ease:'power3.out'})
- gsap.from('h1 .ink path',{strokeDasharray:480,strokeDashoffset:480,delay:.32,duration:.69,ease:'power3.out'})
+ gsap.from('.heroText .pill,.heroText .mono',{opacity:0,duration:.7,delay:.2,clearProps:'opacity'})
+ }
+ if(!reduce&&matchMedia('(hover:hover)').matches){
+   const image=$('.goggle img')
+   const x=gsap.quickTo(image,'xPercent',{duration:1,ease:'power3.out'})
+   const y=gsap.quickTo(image,'yPercent',{duration:1,ease:'power3.out'})
+   gsap.set(image,{scale:1.024})
+   hero.addEventListener('pointermove',e=>{
+     x(1-e.clientX/innerWidth*2);y(1-e.clientY/innerHeight*2)
+   })
+   hero.addEventListener('pointerleave',()=>{x(0);y(0)})
  }
  const ride=$('#ride')
  const tl=gsap.timeline({paused:true,defaults:{ease:'none'},onUpdate(){
    const flying=this.progress()>.42
    if(hero.inert!==flying){hero.inert=flying;ride.inert=!flying}
  }})
- tl.fromTo('.heroText,header,#play,#doodle',{autoAlpha:1},{autoAlpha:0,duration:.21},.025)
- .to('.goggle',{scale:reduce?1:1.72,duration:.47,ease:'power1.inOut'},0)
+ tl.fromTo('.heroText,header,#play,.scrollCue',{autoAlpha:1},{autoAlpha:0,duration:.21},.025)
+ .to('.goggle',{scale:reduce?1:2.35,duration:.47,ease:'power1.inOut'},0)
  .to('#hero',{autoAlpha:0,duration:.17},.30)
  .fromTo('#rideCopy',{opacity:0},{opacity:1,duration:.17},.59)
  if(!reduce){
@@ -77,7 +88,7 @@ export function intro(reduce,phone){
  if(!reduce){
  gsap.to('.rideExit',{scrollTrigger:{trigger:'#mountain',start:'top bottom',end:'top 12%',scrub:.42},xPercent:-28,yPercent:26,rotation:-7,ease:'power2.in'})
  gsap.from('.panel',{scrollTrigger:{trigger:'#mountain',start:'top 82%',end:'top 20%',scrub:true},xPercent:-15,opacity:0})
- gsap.from('.sport.open .sportInfo',{scrollTrigger:{trigger:'#styles',start:'top 98%',end:'top 30%',scrub:true},y:80,filter:'blur(4px)'})
+ gsap.from('.sportInfo',{scrollTrigger:{trigger:'#styles',start:'top 98%',end:'top 30%',scrub:true},y:60})
  gsap.from('#planner .row',{scrollTrigger:{trigger:'#trip',start:'top 72%',end:'top 6%',scrub:true},x:-55,opacity:0,stagger:.08})
  gsap.from('.last',{scrollTrigger:{trigger:'#end',start:'top 95%',end:'top 12%',scrub:true},yPercent:19,opacity:0})
  }
@@ -85,12 +96,12 @@ export function intro(reduce,phone){
  if(phone.matches){
    const map=$('#mountain').getBoundingClientRect()
    quick.hidden=scrollY<stage.firstElementChild.clientHeight*.94||map.top< -18
-   quick.style.right='5%'
+  
    return
  }
  const y=scrollY/innerHeight
- quick.hidden=y<.95||y>3.99
- quick.style.right=y>3.57?'var(--sportsRight,12%)':'3.5%'
+ quick.hidden=y<.95||y>3.65
+
  }
  show();addEventListener('scroll',show,{passive:true});phone.addEventListener('change',show)
  addEventListener('resize',()=>{if(phone.matches)show()})
